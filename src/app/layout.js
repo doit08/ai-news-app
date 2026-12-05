@@ -26,12 +26,14 @@ export default function RootLayout({ children }) {
         lang="ko"
         className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       >
-        <body className="min-h-full flex flex-col">
+        <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900">
           {/* 레이아웃은 항상 children을 렌더링해야 함 (로그인 확인은 페이지와 proxy에서 처리) */}
-          <header className="flex items-center justify-between border-b border-zinc-200 px-6 py-3">
-            <span className="font-semibold">AI 뉴스 수집기</span>
-            {/* 로그인하지 않은 상태에서는 아무것도 표시되지 않음 */}
-            <UserButton />
+          <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur">
+            <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+              <span className="text-lg font-semibold tracking-tight">AI 뉴스 수집기</span>
+              {/* 로그인하지 않은 상태에서는 아무것도 표시되지 않음 */}
+              <UserButton />
+            </div>
           </header>
           <main className="flex flex-1 flex-col">{children}</main>
         </body>
