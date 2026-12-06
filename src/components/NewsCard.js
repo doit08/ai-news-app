@@ -37,10 +37,10 @@ export default function NewsCard({ article }) {
 
       {/* 제목과 요약 */}
       <h2 className="mt-3 text-base font-semibold leading-snug text-zinc-900">
-        {article.title}
+        {article.title ?? article.originalTitle}
       </h2>
       <p className="mt-2 mb-5 line-clamp-4 text-sm leading-relaxed text-zinc-600">
-        {article.summary}
+        {article.summary ?? article.originalSummary}
       </p>
 
       {/* 하단 동작: 카드 높이가 달라도 항상 아래에 붙도록 mt-auto */}
@@ -54,14 +54,7 @@ export default function NewsCard({ article }) {
           원문보기 ↗
         </a>
         <div className="flex gap-2">
-          {/* DB에서 읽은 뉴스이므로 항상 저장된 상태 */}
-          <button
-            type="button"
-            disabled
-            className="cursor-default rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700"
-          >
-            ✓ 저장됨
-          </button>
+          {/* 저장하기 기능을 쓰지 않는 동안 "저장됨" 버튼은 숨김 */}
           {/* Notion 저장 기능은 아직 구현 전 */}
           <button
             type="button"
