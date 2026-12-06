@@ -33,6 +33,8 @@ export default function FetchNewsButton() {
           {result.insertedCount > 0
             ? `새 뉴스 ${result.insertedCount}건을 가져왔어요.`
             : "새로운 뉴스가 없어요. 잠시 후 다시 시도해 보세요."}
+          {result.failedAnalysisCount > 0 &&
+            ` (${result.failedAnalysisCount}건은 번역하지 못해 다음에 다시 시도해요.)`}
           {result.failedSources.length > 0 &&
             ` (${result.failedSources.join(", ")}는 가져오지 못했어요.)`}
         </p>

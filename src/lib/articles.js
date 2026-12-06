@@ -1,5 +1,5 @@
 import "server-only";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 
@@ -45,4 +45,31 @@ export async function insertArticles(articleList) {
     .onConflictDoNothing({ target: articles.url })
     .returning({ id: articles.id });
   return insertedRows.length;
+}
+
+// 이미 저장된 URL만 골라 Set으로 반환 (중복 기사에 API를 쓰지 않기 위함)
+export async function getExistingUrls(urlList) {
+  if (urlList.length === 0) return new Set();
+  const rows = await db
+    .select({ url: articles.url })
+    .from(articles)
+    .where(inArray(articles.url, urlList));
+  return new Set(rows.map((row) => row.url));
+}
+
+// 카테고리 이름 목록을 받아 없는 것은 추가하고, 이름 → id 맵을 반환
+export async function ensureCategories(nameList) {
+  const uniqueNames = [...new Set(nameList)];
+  if (uniqueNames.length === 0) return new Map();
+
+  await db
+    .insert(categories)
+    .values(uniqueNames.map((name) => ({ name })))
+    .onConflictDoNothing({ target: categories.name });
+
+  const rows = await db
+    .select({ id: categories.id, name: categories.name })
+    .from(categories)
+    .where(inArray(categories.name, uniqueNames));
+  return new Map(rows.map((row) => [row.name, row.id]));
 }
