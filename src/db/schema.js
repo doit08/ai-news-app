@@ -28,10 +28,12 @@ export const articles = pgTable(
     source: text("source").notNull(),
     // 원문 제목
     originalTitle: text("original_title").notNull(),
-    // 한국어 제목
-    title: text("title").notNull(),
-    // 한국어 번역/요약
-    summary: text("summary").notNull(),
+    // RSS에서 가져온 원문 요약 (영어)
+    originalSummary: text("original_summary"),
+    // 한국어 제목 (번역 전에는 비어 있음)
+    title: text("title"),
+    // 한국어 번역/요약 (번역 전에는 비어 있음)
+    summary: text("summary"),
     // 카테고리 삭제 시 뉴스는 남기고 카테고리만 비움
     categoryId: integer("category_id").references(() => categories.id, {
       onDelete: "set null",

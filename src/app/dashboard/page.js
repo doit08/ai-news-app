@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { getArticles, getCategories } from "@/lib/articles";
 import CategoryBar from "@/components/CategoryBar";
 import NewsCard from "@/components/NewsCard";
+import FetchNewsButton from "@/components/FetchNewsButton";
 
 export const metadata = {
   title: "뉴스 대시보드 | AI 뉴스 수집기",
@@ -20,15 +21,7 @@ export default function DashboardPage({ searchParams }) {
             TechCrunch, The Verge의 AI 뉴스를 한국어로 요약해 보여줍니다.
           </p>
         </div>
-        {/* 뉴스 가져오기 기능은 아직 구현 전 */}
-        <button
-          type="button"
-          disabled
-          title="준비 중인 기능입니다"
-          className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          뉴스 가져오기
-        </button>
+        <FetchNewsButton />
       </div>
 
       {/* DB 데이터는 요청마다 새로 읽으므로 Suspense 안에서 스트리밍 */}
@@ -95,11 +88,11 @@ function EmptyState({ isFiltered }) {
   return (
     <div className="rounded-xl border border-dashed border-zinc-300 bg-white px-6 py-16 text-center">
       <p className="text-base font-medium text-zinc-900">
-        {isFiltered ? "이 카테고리에는 아직 뉴스가 없어요" : "아직 저장된 뉴스가 없어요"}
+        {isFiltered ? "이 카테고리에는 아직 뉴스가 없어요" : "아직 가져온 뉴스가 없어요"}
       </p>
       {!isFiltered && (
         <p className="mt-1 text-sm text-zinc-500">
-          뉴스를 가져와 저장하면 이곳에 최신 순으로 표시됩니다.
+          오른쪽 위 &apos;뉴스 가져오기&apos; 버튼을 눌러 최신 AI 뉴스를 받아 보세요.
         </p>
       )}
     </div>

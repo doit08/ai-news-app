@@ -10,6 +10,8 @@ export async function getArticles() {
       id: articles.id,
       url: articles.url,
       source: articles.source,
+      originalTitle: articles.originalTitle,
+      originalSummary: articles.originalSummary,
       title: articles.title,
       summary: articles.summary,
       publishedAt: articles.publishedAt,
@@ -31,4 +33,16 @@ export async function getCategories() {
     .select({ id: categories.id, name: categories.name })
     .from(categories)
     .orderBy(asc(categories.createdAt), asc(categories.id));
+}
+
+// 가져온 뉴스를 저장. 이미 있는 URL은 건너뛰고 새로 저장된 건수를 반환
+export async function insertArticles(articleList) {
+  if (articleList.length === 0) return 0;
+
+  const insertedRows = await db
+    .insert(articles)
+    .values(articleList)
+    .onConflictDoNothing({ target: articles.url })
+    .returning({ id: articles.id });
+  return insertedRows.length;
 }
