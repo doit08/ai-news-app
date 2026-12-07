@@ -1,3 +1,5 @@
+import SaveNewsButton from "@/components/SaveNewsButton";
+
 // 날짜를 "12월 5일" 형식으로, 올해가 아니면 "2025년 12월 5일" 형식으로 표시
 function formatDate(date) {
   const options = { timeZone: "Asia/Seoul", month: "long", day: "numeric" };
@@ -53,18 +55,7 @@ export default function NewsCard({ article }) {
         >
           원문보기 ↗
         </a>
-        <div className="flex gap-2">
-          {/* 저장하기 기능을 쓰지 않는 동안 "저장됨" 버튼은 숨김 */}
-          {/* Notion 저장 기능은 아직 구현 전 */}
-          <button
-            type="button"
-            disabled
-            title="준비 중인 기능입니다"
-            className="cursor-not-allowed rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 opacity-60"
-          >
-            Notion 저장
-          </button>
-        </div>
+        <SaveNewsButton articleId={article.id} initialSaved={article.notionSavedAt !== null} />
       </div>
     </article>
   );

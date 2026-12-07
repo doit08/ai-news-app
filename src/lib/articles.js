@@ -18,6 +18,7 @@ export async function getArticles() {
       createdAt: articles.createdAt,
       categoryId: articles.categoryId,
       categoryName: categories.name,
+      notionSavedAt: articles.notionSavedAt,
     })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
@@ -25,6 +26,31 @@ export async function getArticles() {
       desc(sql`coalesce(${articles.publishedAt}, ${articles.createdAt})`),
       desc(articles.id)
     );
+}
+
+// 뉴스 하나를 카테고리 이름과 함께 가져옴 (없으면 undefined)
+export async function getArticleById(id) {
+  const rows = await db
+    .select({
+      url: articles.url,
+      originalTitle: articles.originalTitle,
+      originalSummary: articles.originalSummary,
+      title: articles.title,
+      summary: articles.summary,
+      publishedAt: articles.publishedAt,
+      createdAt: articles.createdAt,
+      categoryName: categories.name,
+      notionSavedAt: articles.notionSavedAt,
+    })
+    .from(articles)
+    .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .where(eq(articles.id, id));
+  return rows[0];
+}
+
+// 노션에 저장한 시점을 기록
+export async function markNotionSaved(id) {
+  await db.update(articles).set({ notionSavedAt: new Date() }).where(eq(articles.id, id));
 }
 
 // 카테고리 목록을 만든 순서대로 가져옴
