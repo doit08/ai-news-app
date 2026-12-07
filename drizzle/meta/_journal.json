@@ -15,6 +15,13 @@
       "when": 1796530343923,
       "tag": "0001_chubby_toad_men",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796650987205,
+      "tag": "0002_chief_garia",
+      "breakpoints": true
     }
   ]
 }

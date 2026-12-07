@@ -40,6 +40,8 @@ export const articles = pgTable(
     }),
     // RSS 발행일
     publishedAt: timestamp("published_at", { withTimezone: true }),
+    // 노션에 저장한 시점 (저장 전에는 비어 있음)
+    notionSavedAt: timestamp("notion_saved_at", { withTimezone: true }),
     // DB에 저장한 시점
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

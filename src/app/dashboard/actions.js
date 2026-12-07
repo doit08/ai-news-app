@@ -6,11 +6,14 @@ import { fetchRecentArticles } from "@/lib/rssFetcher";
 import { rssSources } from "@/lib/rssSources";
 import {
   ensureCategories,
+  getArticleById,
   getCategories,
   getExistingUrls,
   insertArticles,
+  markNotionSaved,
 } from "@/lib/articles";
 import { analyzeArticles } from "@/lib/newsAnalyzer";
+import { saveArticleToNotion } from "@/lib/notion";
 
 // 뉴스 가져오기: RSS 파싱 → 중복 제외 → 클로드로 번역/요약/분류 → articles 저장
 export async function fetchNews() {
@@ -68,5 +71,38 @@ export async function fetchNews() {
   } catch (error) {
     console.error("뉴스 가져오기 실패:", error);
     return { ok: false, message: "뉴스를 가져오지 못했어요. 잠시 후 다시 시도해 주세요." };
+  }
+}
+
+// 뉴스 저장: 노션 데이터베이스에 저장한 뒤 저장 시점을 기록
+export async function saveNews(articleId) {
+  const { userId } = await auth();
+  if (!userId) {
+    return { ok: false, message: "로그인이 필요해요." };
+  }
+  if (!Number.isInteger(articleId)) {
+    return { ok: false, message: "저장할 뉴스를 찾지 못했어요." };
+  }
+
+  try {
+    const article = await getArticleById(articleId);
+    if (!article) {
+      return { ok: false, message: "저장할 뉴스를 찾지 못했어요." };
+    }
+
+    if (!article.notionSavedAt) {
+      await saveArticleToNotion(article);
+      await markNotionSaved(articleId);
+      revalidatePath("/dashboard");
+    }
+    return { ok: true };
+  } catch (error) {
+    console.error("노션 저장 실패:", error);
+    // 데이터베이스를 통합(integration)에 연결하지 않았거나 ID가 틀린 경우
+    const message =
+      error.code === "object_not_found"
+        ? "노션 데이터베이스를 찾지 못했어요. 연결 설정을 확인해 주세요."
+        : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
+    return { ok: false, message };
   }
 }
