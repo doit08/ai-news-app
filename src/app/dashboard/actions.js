@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { fetchRecentArticles } from "@/lib/rssFetcher";
 import { rssSources } from "@/lib/rssSources";
 import {
+  deleteArticle,
   ensureCategories,
   getArticleById,
   getCategories,
@@ -104,5 +105,25 @@ export async function saveNews(articleId) {
         ? "노션 데이터베이스를 찾지 못했어요. 연결 설정을 확인해 주세요."
         : "저장하지 못했어요. 잠시 후 다시 시도해 주세요.";
     return { ok: false, message };
+  }
+}
+
+// 뉴스 삭제: DB에서만 지우고 노션에 저장한 페이지는 그대로 둠
+export async function deleteNews(articleId) {
+  const { userId } = await auth();
+  if (!userId) {
+    return { ok: false, message: "로그인이 필요해요." };
+  }
+  if (!Number.isInteger(articleId)) {
+    return { ok: false, message: "삭제할 뉴스를 찾지 못했어요." };
+  }
+
+  try {
+    await deleteArticle(articleId);
+    revalidatePath("/dashboard");
+    return { ok: true };
+  } catch (error) {
+    console.error("뉴스 삭제 실패:", error);
+    return { ok: false, message: "삭제하지 못했어요. 잠시 후 다시 시도해 주세요." };
   }
 }

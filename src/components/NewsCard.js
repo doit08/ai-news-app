@@ -1,3 +1,4 @@
+import DeleteNewsButton from "@/components/DeleteNewsButton";
 import SaveNewsButton from "@/components/SaveNewsButton";
 
 // 날짜를 "12월 5일" 형식으로, 올해가 아니면 "2025년 12월 5일" 형식으로 표시
@@ -25,16 +26,20 @@ export default function NewsCard({ article }) {
 
   return (
     <article className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-sm transition hover:shadow-md">
-      {/* 메타 정보: 카테고리 → 출처·날짜 */}
-      <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
-        {article.categoryName && (
-          <span className="rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-700">
-            {article.categoryName}
-          </span>
-        )}
-        <span>{article.source}</span>
-        <span aria-hidden="true">·</span>
-        <time dateTime={displayDate.toISOString()}>{formatDate(displayDate)}</time>
+      {/* 상단: 왼쪽은 메타 정보, 오른쪽은 삭제 버튼 */}
+      <div className="flex items-start justify-between gap-2">
+        {/* 메타 정보: 카테고리 → 출처·날짜 */}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-500">
+          {article.categoryName && (
+            <span className="rounded-full bg-blue-50 px-2 py-0.5 font-medium text-blue-700">
+              {article.categoryName}
+            </span>
+          )}
+          <span>{article.source}</span>
+          <span aria-hidden="true">·</span>
+          <time dateTime={displayDate.toISOString()}>{formatDate(displayDate)}</time>
+        </div>
+        <DeleteNewsButton articleId={article.id} title={article.title ?? article.originalTitle} />
       </div>
 
       {/* 제목과 요약 */}
