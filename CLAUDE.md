@@ -15,6 +15,18 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `npm run lint` — ESLint (`eslint-config-next/core-web-vitals`)
 - 테스트 프레임워크는 아직 설정되지 않았다.
 
+## 기능 개발 워크플로
+
+새 기능은 `/news-workflow [브랜치-이름]` 명령으로 개발한다. 정의는 `.claude/commands/news-workflow.md`에 있다.
+
+1. main 브랜치와 작업 상태 확인
+2. 새 브랜치 생성 (이름은 영어 소문자-하이픈 형식, 생략하면 물어보고 제안)
+3. 기술 스택과 컨벤션 안내 후 개발
+4. "완료" 또는 "done" 입력 시 커밋 메시지 제안 → 확인 후 커밋, main에 `--no-ff` 병합
+5. 작업 내용 요약
+
+원격 푸시와 브랜치 삭제는 사용자가 요청할 때만 한다.
+
 ## 스택 및 설정 특이사항
 
 - Next.js 16 (App Router), React 19, **JavaScript (TypeScript 아님)**, 소스는 `src/`, 경로 별칭 `@/*` → `./src/*`

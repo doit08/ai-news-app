@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buildDashboardHref } from "@/lib/search";
 
 // 칩 공통 클래스
 const chipBase =
@@ -7,11 +8,11 @@ const chipSelected = `${chipBase} bg-zinc-900 text-white`;
 const chipDefault = `${chipBase} border border-zinc-200 bg-white text-zinc-700 hover:border-zinc-300 hover:bg-zinc-100`;
 
 // 카테고리 바 (ui.md 4.3): 전체 → 카테고리 목록 → 카테고리 추가 버튼
-export default function CategoryBar({ categoryList, selectedId, totalCount }) {
+export default function CategoryBar({ categoryList, selectedId, totalCount, query }) {
   return (
-    <nav aria-label="카테고리" className="flex flex-wrap items-center gap-2">
+    <nav aria-label="카테고리" className="flex min-w-0 flex-wrap items-center gap-2 lg:flex-1">
       <CategoryChip
-        href="/dashboard"
+        href={buildDashboardHref({ query })}
         label="전체"
         count={totalCount}
         isSelected={selectedId === null}
@@ -19,7 +20,7 @@ export default function CategoryBar({ categoryList, selectedId, totalCount }) {
       {categoryList.map((category) => (
         <CategoryChip
           key={category.id}
-          href={`/dashboard?category=${category.id}`}
+          href={buildDashboardHref({ categoryId: category.id, query })}
           label={category.name}
           count={category.count}
           isSelected={selectedId === category.id}
