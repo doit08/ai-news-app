@@ -6,9 +6,14 @@ const isPublicRoute = createRouteMatcher(["/"]);
 const isApiRoute = createRouteMatcher(["/api(.*)", "/trpc(.*)"]);
 
 export default clerkMiddleware(async (auth, request) => {
-  if (isPublicRoute(request)) return;
-
   const { userId } = await auth();
+
+  if (isPublicRoute(request)) {
+    // 로그인한 사용자가 첫 화면에 오면 뉴스 목록으로 보낸다
+    if (userId) return NextResponse.redirect(new URL("/dashboard", request.url));
+    return;
+  }
+
   if (userId) return;
 
   // 로그인하지 않은 API 요청은 401로 막는다

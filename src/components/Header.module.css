@@ -36,3 +36,9 @@
 .navLink:hover {
   color: var(--colorText);
 }
+
+/* 지금 보고 있는 화면의 메뉴 */
+.navLinkActive {
+  color: var(--colorText);
+  font-weight: 600;
+}
