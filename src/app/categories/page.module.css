@@ -1,0 +1,63 @@
+/* 카테고리 관리 화면은 폭을 768px로 좁힌다 (ui.md 6장) */
+.container {
+  max-width: 768px;
+  margin: 0 auto;
+  padding: var(--space8) var(--space4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space6);
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: var(--space6);
+    padding-right: var(--space6);
+  }
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pageDesc {
+  margin-top: var(--space1);
+  font-size: 14px;
+  color: var(--colorTextFaint);
+  word-break: keep-all;
+}
+
+/* 불러오는 중 */
+.skeletonGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space4);
+}
+
+.skeleton {
+  height: 160px;
+  border-radius: var(--radiusLg);
+  background: var(--colorBorder);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.skeletonTall {
+  height: 320px;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* 오류 */
+.errorBox {
+  padding: var(--space4);
+  background: var(--colorDangerSoft);
+  border: 1px solid var(--colorDangerBorder);
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  color: var(--colorDanger);
+}

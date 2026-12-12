@@ -1,0 +1,29 @@
+/* 여러 화면에서 함께 쓰는 입력창 스타일 (ui.md 6.1) */
+.input {
+  width: 100%;
+  padding: var(--space2) var(--space3);
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorderStrong);
+  border-radius: var(--radiusMd);
+  font: inherit;
+  font-size: 14px;
+}
+
+.input::placeholder {
+  color: var(--colorTextFaint);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--colorPrimary);
+  box-shadow: 0 0 0 3px var(--colorPrimarySoft);
+}
+
+/* 입력창 위의 이름표 */
+.label {
+  display: block;
+  margin-bottom: var(--space1);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--colorTextSub);
+}
