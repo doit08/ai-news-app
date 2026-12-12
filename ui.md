@@ -1,0 +1,678 @@
+# UI 가이드 — AI 뉴스 수집기
+
+AI 뉴스 수집기의 화면을 만들 때 따르는 UI 기준이다. 메인 화면은 뉴스를 카드로 보여 주는 대시보드(`/`)이고, 화면 목록과 기능 요구사항은 `PRD.md` 5장과 8장을 따른다.
+
+디자인 방향은 **깔끔하고 읽기 편한 화면**이다.
+
+- 밝은 회색 배경 위에 흰 카드를 올려 내용과 배경을 분리한다.
+- 강조색은 인디고 하나만 쓰고, 나머지는 회색 계열로 맞춘다.
+- 한국어 본문이 잘 읽히도록 글자 크기는 충분히 크게, 줄 간격은 넉넉하게 잡는다.
+- 장식(그라데이션, 큰 그림자, 애니메이션)은 쓰지 않는다.
+
+---
+
+## 1. 스타일 작성 방식
+
+스타일은 **일반 CSS와 CSS Modules**로 작성한다. Tailwind는 쓰지 않는다.
+
+| 파일 | 역할 |
+| --- | --- |
+| `src/app/globals.css` | 디자인 토큰(CSS 변수), 기본 리셋, `body`·`a`·`button` 기본 스타일 |
+| `src/components/*.module.css` | 컴포넌트별 스타일 (예: `NewsCard.module.css`) |
+| `src/app/**/page.module.css` | 페이지 레이아웃 스타일 |
+
+규칙:
+
+- 색상, 간격, 모서리, 그림자는 값을 직접 쓰지 않고 2장의 CSS 변수를 쓴다.
+- CSS Modules의 클래스 이름은 카멜 케이스로 짓는다(`styles.cardTitle`처럼 점 표기로 쓰기 위해).
+- 상태(선택됨, 저장됨 등)는 별도 클래스로 만들어 붙인다. 예: `` className={`${styles.tab} ${isActive ? styles.tabActive : ""}`} ``
+- `globals.css`에 남아 있는 create-next-app 기본 스타일(다크 모드 변수, `body`의 flex 등)은 이 가이드의 내용으로 바꾼다.
+- 다크 모드는 지원하지 않는다(밝은 테마만).
+
+---
+
+## 2. 디자인 토큰 (`globals.css`)
+
+```css
+:root {
+  /* 색상: 배경과 테두리 */
+  --colorBg: #f8fafc;
+  --colorSurface: #ffffff;
+  --colorBorder: #e2e8f0;
+  --colorBorderStrong: #cbd5e1;
+  --colorMuted: #f1f5f9;
+
+  /* 색상: 글자 */
+  --colorText: #0f172a;
+  --colorTextSub: #475569;
+  --colorTextFaint: #64748b;
+
+  /* 색상: 강조(인디고) */
+  --colorPrimary: #4f46e5;
+  --colorPrimaryHover: #4338ca;
+  --colorPrimarySoft: #eef2ff;
+  --colorPrimaryText: #4338ca;
+
+  /* 색상: 상태 */
+  --colorDanger: #dc2626;
+  --colorDangerSoft: #fef2f2;
+  --colorDangerBorder: #fecaca;
+  --colorSuccess: #059669;
+  --colorSuccessSoft: #ecfdf5;
+
+  /* 간격 (4px 단위) */
+  --space1: 4px;
+  --space2: 8px;
+  --space3: 12px;
+  --space4: 16px;
+  --space5: 20px;
+  --space6: 24px;
+  --space8: 32px;
+
+  /* 모서리 */
+  --radiusMd: 8px;   /* 버튼, 입력창 */
+  --radiusLg: 12px;  /* 카드 */
+  --radiusFull: 999px; /* 배지, 탭 */
+
+  /* 그림자 */
+  --shadowSm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadowMd: 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* 글꼴 */
+  --fontSans: var(--font-geist-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  background: var(--colorBg);
+  color: var(--colorText);
+  font-family: var(--fontSans);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 키보드 포커스 표시 */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--colorPrimary);
+  outline-offset: 2px;
+}
+```
+
+### 2.1 글자 크기
+
+| 요소 | 크기 / 굵기 / 줄 간격 |
+| --- | --- |
+| 앱 이름(헤더) | 18px / 700 |
+| 페이지 제목 | 24px / 700 / `letter-spacing: -0.01em` |
+| 카드 제목 | 16px / 600 / 1.4 |
+| 카드 요약 | 14px / 400 / 1.7 |
+| 배지, 날짜 | 12px / 500 |
+
+- 한국어 문장이 단어 중간에서 끊기지 않도록 본문 영역에 `word-break: keep-all`을 준다.
+- 카드 제목은 2줄, 요약은 3줄까지만 보여 준다(4.5의 `lineClamp` 참고).
+
+---
+
+## 3. 레이아웃
+
+```
+┌──────────────────────────────────────────────────────┐
+│ AI 뉴스 수집기                  카테고리 관리   (프로필) │  ← 헤더
+├──────────────────────────────────────────────────────┤
+│ 오늘의 AI 뉴스                        [ 뉴스 가져오기 ] │  ← 페이지 제목 + 주요 버튼
+│ [전체] [LLM/모델] [연구] … [미분류] [+ 카테고리 추가]   │  ← 카테고리 탭
+│ ┌────────┐ ┌────────┐ ┌────────┐                      │
+│ │  카드  │ │  카드  │ │  카드  │                      │  ← 뉴스 카드 그리드
+│ └────────┘ └────────┘ └────────┘                      │
+└──────────────────────────────────────────────────────┘
+```
+
+```css
+/* page.module.css */
+.container {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: var(--space8) var(--space4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space6);
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: var(--space6);
+    padding-right: var(--space6);
+  }
+}
+```
+
+---
+
+## 4. 컴포넌트
+
+### 4.1 헤더 (`Header.module.css`)
+
+화면 위에 고정하고, 앱 이름과 '카테고리 관리' 링크, Clerk의 `<UserButton />`을 둔다.
+
+```jsx
+<header className={styles.header}>
+  <div className={styles.inner}>
+    <Link href="/" className={styles.logo}>AI 뉴스 수집기</Link>
+    <nav className={styles.nav}>
+      <Link href="/categories" className={styles.navLink}>카테고리 관리</Link>
+      <UserButton />
+    </nav>
+  </div>
+</header>
+```
+
+```css
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--colorBorder);
+}
+
+.inner {
+  max-width: 1152px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space4);
+  font-size: 14px;
+}
+
+.navLink {
+  color: var(--colorTextSub);
+}
+
+.navLink:hover {
+  color: var(--colorText);
+}
+```
+
+### 4.2 페이지 제목과 '뉴스 가져오기' 버튼
+
+```jsx
+<div className={styles.pageHead}>
+  <div>
+    <h1 className={styles.pageTitle}>오늘의 AI 뉴스</h1>
+    <p className={styles.pageDesc}>해외 AI 뉴스를 한국어로 요약해 모았습니다.</p>
+  </div>
+  <button className={buttonStyles.primary} disabled={isFetching}>
+    {isFetching ? "가져오는 중…" : "뉴스 가져오기"}
+  </button>
+</div>
+```
+
+```css
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space4);
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pageDesc {
+  margin-top: var(--space1);
+  font-size: 14px;
+  color: var(--colorTextFaint);
+}
+```
+
+- 가져오는 동안에는 버튼을 `disabled`로 바꾸고 글자를 '가져오는 중…'으로 바꾼다.
+- 끝나면 결과를 한 줄 알림으로 보여 준다. 예: '새 뉴스 7개를 가져왔습니다.'
+
+### 4.3 카테고리 탭 (`CategoryTabs.module.css`)
+
+뉴스 카드 목록 바로 위에 둔다. 순서는 **전체 → 등록된 카테고리 → 미분류 → '+ 카테고리 추가' 버튼**이다.
+
+```jsx
+<div className={styles.tabs}>
+  {tabs.map((tab) => (
+    <button
+      key={tab.id}
+      className={`${styles.tab} ${tab.id === activeId ? styles.tabActive : ""}`}
+      aria-pressed={tab.id === activeId}
+      onClick={() => onSelect(tab.id)}
+    >
+      {tab.name}
+    </button>
+  ))}
+  {/* 맨 끝: 카테고리 추가 버튼 */}
+  <Link href="/categories" className={styles.addTab}>+ 카테고리 추가</Link>
+</div>
+```
+
+```css
+.tabs {
+  display: flex;
+  gap: var(--space2);
+  overflow-x: auto;
+  padding-bottom: var(--space1);
+}
+
+.tab,
+.addTab {
+  flex-shrink: 0;
+  padding: 6px var(--space4);
+  border-radius: var(--radiusFull);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tab {
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  color: var(--colorTextSub);
+}
+
+.tab:hover {
+  border-color: var(--colorBorderStrong);
+  color: var(--colorText);
+}
+
+/* 선택된 탭 */
+.tabActive,
+.tabActive:hover {
+  background: var(--colorPrimary);
+  border-color: var(--colorPrimary);
+  color: #ffffff;
+}
+
+/* 카테고리 추가: 점선 테두리로 일반 탭과 구분 */
+.addTab {
+  border: 1px dashed var(--colorBorderStrong);
+  color: var(--colorTextFaint);
+}
+
+.addTab:hover {
+  border-color: var(--colorPrimary);
+  color: var(--colorPrimary);
+}
+```
+
+- 화면이 좁으면 줄바꿈하지 않고 가로로 스크롤한다.
+- '+ 카테고리 추가'를 누르면 카테고리 관리 화면(`/categories`)으로 이동한다.
+- 탭 이름 옆에 뉴스 개수를 붙일 때는 `margin-left: 4px; font-size: 12px; opacity: 0.7;`로 작게 쓴다. 예: `LLM/모델 12`
+
+### 4.4 뉴스 카드 그리드
+
+```css
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space4);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+```
+
+- 모바일 1열, 640px 이상 2열, 1024px 이상 3열.
+- 최신 뉴스가 먼저 오도록 발행일 내림차순으로 정렬한다.
+
+### 4.5 뉴스 카드 (`NewsCard.module.css`)
+
+카드 구성(PRD 5.3): 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼.
+
+```jsx
+<article className={styles.card}>
+  {/* 윗줄: 출처 배지 + 카테고리 */}
+  <div className={styles.badges}>
+    <span className={styles.sourceBadge}>{article.source}</span>
+    <span className={article.categoryName ? styles.categoryBadge : styles.uncategorizedBadge}>
+      {article.categoryName ?? "미분류"}
+    </span>
+  </div>
+
+  <h2 className={styles.title}>{article.titleKo}</h2>
+  <p className={styles.summary}>{article.summary}</p>
+
+  {/* 아랫줄: 발행일 + 동작 버튼 (카드 맨 아래에 붙인다) */}
+  <div className={styles.footer}>
+    <time className={styles.date}>{formattedDate}</time>
+    <div className={styles.actions}>
+      <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
+        원문 보기 ↗
+      </a>
+      <button className={styles.notionButton}>notion 저장</button>
+    </div>
+  </div>
+</article>
+```
+
+```css
+.card {
+  display: flex;
+  flex-direction: column;
+  padding: var(--space5);
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  border-radius: var(--radiusLg);
+  box-shadow: var(--shadowSm);
+  transition: box-shadow 0.15s;
+}
+
+.card:hover {
+  box-shadow: var(--shadowMd);
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--space2);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.sourceBadge,
+.categoryBadge,
+.uncategorizedBadge {
+  padding: 2px 10px;
+  border-radius: var(--radiusFull);
+}
+
+.sourceBadge {
+  background: var(--colorMuted);
+  color: var(--colorTextSub);
+}
+
+.categoryBadge {
+  background: var(--colorPrimarySoft);
+  color: var(--colorPrimaryText);
+}
+
+.uncategorizedBadge {
+  background: var(--colorMuted);
+  color: var(--colorTextFaint);
+}
+
+/* 여러 줄 말줄임 공통 */
+.title,
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.title {
+  margin-top: var(--space3);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.summary {
+  margin-top: var(--space2);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--colorTextSub);
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.footer {
+  margin-top: auto;
+  padding-top: var(--space4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+}
+
+.date {
+  color: var(--colorTextFaint);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space3);
+}
+
+.link {
+  font-weight: 500;
+  color: var(--colorPrimary);
+}
+
+.link:hover {
+  color: var(--colorPrimaryHover);
+}
+
+.notionButton {
+  padding: 4px 10px;
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  border-radius: var(--radiusMd);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--colorTextSub);
+}
+
+.notionButton:hover {
+  background: var(--colorBg);
+}
+
+.notionButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.notionSaved {
+  color: var(--colorSuccess);
+  border-color: var(--colorSuccessSoft);
+}
+
+.notionFailed {
+  color: var(--colorDanger);
+  border-color: var(--colorDangerBorder);
+}
+```
+
+- 카테고리가 없으면(미분류) `uncategorizedBadge`를 쓰고 '미분류'라고 쓴다.
+- 발행일은 `YYYY.MM.DD` 형식으로 보여 준다.
+- 'notion 저장' 버튼 상태:
+  - 저장 중: `disabled`와 함께 '저장 중…'
+  - 저장 완료: `notionSaved` 클래스를 더하고 '저장됨 ✓'
+  - 실패: `notionFailed` 클래스를 더하고 '다시 시도'
+
+---
+
+## 5. 상태 화면
+
+| 상태 | 표시 방법 |
+| --- | --- |
+| 불러오는 중 | 카드 모양 스켈레톤 6개 (아래 `.skeleton`) |
+| 뉴스 없음 | 가운데 정렬 안내 문구 + '뉴스 가져오기' 버튼 |
+| 선택한 카테고리에 뉴스 없음 | '이 카테고리에는 아직 뉴스가 없습니다.' |
+| 오류 | 아래 `.errorBox` |
+
+```css
+.skeleton {
+  height: 192px;
+  border-radius: var(--radiusLg);
+  background: var(--colorBorder);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.empty {
+  padding: 64px var(--space4);
+  text-align: center;
+  background: var(--colorSurface);
+  border: 1px dashed var(--colorBorderStrong);
+  border-radius: var(--radiusLg);
+  color: var(--colorTextSub);
+}
+
+.errorBox {
+  padding: var(--space4);
+  background: var(--colorDangerSoft);
+  border: 1px solid var(--colorDangerBorder);
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  color: var(--colorDanger);
+}
+```
+
+빈 상태 문구: '아직 수집한 뉴스가 없습니다.' / ''뉴스 가져오기'를 눌러 최신 AI 뉴스를 모아 보세요.'
+
+---
+
+## 6. 카테고리 관리 화면 (`/categories`)
+
+메인 화면과 같은 헤더를 쓰고, 컨테이너 폭은 `max-width: 768px`로 좁힌다.
+
+- 위쪽: 카테고리 추가 폼(이름, 설명 입력 + '추가' 버튼)
+- 아래쪽: 카테고리 목록. 행마다 이름, 설명, '수정'·'삭제' 버튼
+- 삭제 전에 '이 카테고리의 뉴스는 미분류로 옮겨집니다.'라고 확인을 받는다.
+
+### 6.1 입력창과 버튼 (`Button.module.css`, `Form.module.css`)
+
+여러 화면에서 쓰므로 공통 모듈로 만든다.
+
+```css
+/* Form.module.css */
+.input {
+  width: 100%;
+  padding: var(--space2) var(--space3);
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorderStrong);
+  border-radius: var(--radiusMd);
+  font: inherit;
+  font-size: 14px;
+}
+
+.input::placeholder {
+  color: var(--colorTextFaint);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--colorPrimary);
+  box-shadow: 0 0 0 3px var(--colorPrimarySoft);
+}
+```
+
+```css
+/* Button.module.css */
+.primary,
+.secondary,
+.danger {
+  padding: var(--space2) var(--space4);
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+/* 주요 버튼 */
+.primary {
+  background: var(--colorPrimary);
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: var(--colorPrimaryHover);
+}
+
+/* 보조 버튼 */
+.secondary {
+  background: var(--colorSurface);
+  border-color: var(--colorBorder);
+  color: var(--colorText);
+  font-weight: 500;
+}
+
+.secondary:hover {
+  background: var(--colorBg);
+}
+
+/* 위험 버튼 (삭제) */
+.danger {
+  background: transparent;
+  color: var(--colorDanger);
+  font-weight: 500;
+}
+
+.danger:hover {
+  background: var(--colorDangerSoft);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+```
+
+---
+
+## 7. 접근성
+
+- 클릭할 수 있는 요소는 `<button>` 또는 `<a>`(`Link`)를 쓴다(`div`에 onClick 금지).
+- 키보드 포커스 표시는 `globals.css`의 `:focus-visible` 규칙을 지우지 않는다.
+- 선택된 카테고리 탭에는 `aria-pressed="true"`를 단다.
+- 새 탭으로 열리는 원문 링크에는 `rel="noopener noreferrer"`를 붙인다.
