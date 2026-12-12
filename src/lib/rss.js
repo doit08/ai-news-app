@@ -4,8 +4,8 @@ import Parser from "rss-parser";
 const recentHours = 24;
 // 피드마다 가져올 최대 기사 수 (나중에 Claude 호출 비용을 고려한 상한)
 const maxItemsPerFeed = 10;
-// 요약 최대 길이 (글자 수)
-const maxSummaryLength = 300;
+// Claude에 넘길 본문 최대 길이 (글자 수). 3~4문장 요약에 충분한 정보를 주기 위한 값
+const maxSummaryLength = 1500;
 
 // 일부 사이트가 기본 User-Agent를 막으므로 브라우저와 비슷한 값을 쓴다
 const parser = new Parser({
