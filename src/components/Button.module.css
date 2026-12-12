@@ -1,0 +1,50 @@
+/* 여러 화면에서 함께 쓰는 버튼 스타일 (ui.md 6.1) */
+.primary,
+.secondary,
+.danger {
+  padding: var(--space2) var(--space4);
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+/* 주요 버튼 */
+.primary {
+  background: var(--colorPrimary);
+  color: #ffffff;
+}
+
+.primary:hover {
+  background: var(--colorPrimaryHover);
+}
+
+/* 보조 버튼 */
+.secondary {
+  background: var(--colorSurface);
+  border-color: var(--colorBorder);
+  color: var(--colorText);
+  font-weight: 500;
+}
+
+.secondary:hover {
+  background: var(--colorBg);
+}
+
+/* 위험 버튼 (삭제) */
+.danger {
+  background: transparent;
+  color: var(--colorDanger);
+  font-weight: 500;
+}
+
+.danger:hover {
+  background: var(--colorDangerSoft);
+}
+
+.primary:disabled,
+.secondary:disabled,
+.danger:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}

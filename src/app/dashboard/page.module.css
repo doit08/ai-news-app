@@ -1,0 +1,100 @@
+.container {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: var(--space8) var(--space4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space6);
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-left: var(--space6);
+    padding-right: var(--space6);
+  }
+}
+
+.pageHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space4);
+}
+
+.pageTitle {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.pageDesc {
+  margin-top: var(--space1);
+  font-size: 14px;
+  color: var(--colorTextFaint);
+}
+
+/* 카드 그리드: 모바일 1열, 640px 이상 2열, 1024px 이상 3열 */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space4);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 불러오는 중 */
+.skeleton {
+  height: 192px;
+  border-radius: var(--radiusLg);
+  background: var(--colorBorder);
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+/* 뉴스 없음 */
+.empty {
+  padding: 64px var(--space4);
+  text-align: center;
+  background: var(--colorSurface);
+  border: 1px dashed var(--colorBorderStrong);
+  border-radius: var(--radiusLg);
+  color: var(--colorTextSub);
+  word-break: keep-all;
+}
+
+/* 오류 */
+.errorBox {
+  padding: var(--space4);
+  background: var(--colorDangerSoft);
+  border: 1px solid var(--colorDangerBorder);
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  color: var(--colorDanger);
+}
+
+/* 뉴스 없음 화면 안의 '뉴스 가져오기' 버튼 */
+.emptyAction {
+  margin-top: var(--space4);
+  display: flex;
+  justify-content: center;
+}
+
+.emptyAction > div {
+  align-items: center;
+}

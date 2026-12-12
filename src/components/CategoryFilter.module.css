@@ -1,0 +1,84 @@
+/* 카테고리 탭 (ui.md 4.3): 좁은 화면에서는 가로로 스크롤한다 */
+.tabs {
+  display: flex;
+  gap: var(--space2);
+  overflow-x: auto;
+  padding-bottom: var(--space1);
+}
+
+.tab,
+.addTab {
+  flex-shrink: 0;
+  padding: 6px var(--space4);
+  border-radius: var(--radiusFull);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tab {
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  color: var(--colorTextSub);
+}
+
+.tab:hover {
+  border-color: var(--colorBorderStrong);
+  color: var(--colorText);
+}
+
+/* 선택된 탭 */
+.tabActive,
+.tabActive:hover {
+  background: var(--colorPrimary);
+  border-color: var(--colorPrimary);
+  color: #ffffff;
+}
+
+/* 탭 이름 옆 뉴스 개수 */
+.tabCount {
+  margin-left: 4px;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+/* 카테고리 추가: 점선 테두리로 일반 탭과 구분 */
+.addTab {
+  border: 1px dashed var(--colorBorderStrong);
+  color: var(--colorTextFaint);
+}
+
+.addTab:hover {
+  border-color: var(--colorPrimary);
+  color: var(--colorPrimary);
+}
+
+/* 카드 그리드: 모바일 1열, 640px 이상 2열, 1024px 이상 3열 */
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space4);
+}
+
+@media (min-width: 640px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* 선택한 카테고리에 뉴스 없음 */
+.empty {
+  padding: 64px var(--space4);
+  text-align: center;
+  background: var(--colorSurface);
+  border: 1px dashed var(--colorBorderStrong);
+  border-radius: var(--radiusLg);
+  color: var(--colorTextSub);
+  word-break: keep-all;
+}

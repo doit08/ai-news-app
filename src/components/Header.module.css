@@ -1,0 +1,38 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--colorBorder);
+}
+
+.inner {
+  max-width: 1152px;
+  height: 56px;
+  margin: 0 auto;
+  padding: 0 var(--space4);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space4);
+  font-size: 14px;
+}
+
+.navLink {
+  color: var(--colorTextSub);
+}
+
+.navLink:hover {
+  color: var(--colorText);
+}
