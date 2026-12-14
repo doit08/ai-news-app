@@ -22,13 +22,13 @@
 | 데이터베이스 | Neon Postgres + Drizzle ORM (`drizzle-orm`, `@neondatabase/serverless`, `drizzle-kit`) |
 | 번역/요약/분류 | Claude API (`@anthropic-ai/sdk`, 모델 `claude-sonnet-5-5`) |
 | RSS 파싱 | `rss-parser` |
-| 노션 저장 | 오픈소스 노션 MCP 서버 (`@notionhq/notion-mcp-server`) + MCP SDK (`@modelcontextprotocol/sdk`) |
+| 노션 저장 | 노션 공식 JS SDK (`@notionhq/client`) |
 
 ### 노션 연동 방식
-- Claude API를 거치지 않고, 앱 서버가 직접 MCP 클라이언트로 동작한다.
-- 앱 서버가 노션 MCP 서버를 stdio로 실행하고(`StdioClientTransport`), 노션 Integration 토큰(`NOTION_TOKEN`)을 넘긴다.
-- 페이지 생성 도구를 코드에서 직접 호출한다. 실제 도구 이름과 인자 형식은 구현할 때 `listTools()`로 확인한다.
-- stdio 방식은 서버리스 배포 환경과 맞지 않으므로 **로컬 실행을 전제**로 한다.
+- Claude API를 거치지 않고, 앱 서버가 `@notionhq/client`로 노션 API를 직접 호출한다.
+- 인증은 노션 Internal Integration 토큰(`NOTION_TOKEN`)을 쓴다. OAuth는 쓰지 않는다(사용자별 노션 연결 없음).
+- 최신 노션 API(`2025-09-03` 이후)는 데이터베이스 아래에 데이터 소스가 있고, 페이지는 데이터 소스를 부모로 만든다. 환경 변수에는 데이터베이스 ID(`NOTION_DATABASE_ID`)만 두고, 서버가 이 ID로 데이터베이스를 조회해 데이터 소스 ID를 얻는다.
+- 토큰은 서버에서만 쓰고 브라우저로 보내지 않는다.
 
 ## 5. 기능 요구사항
 
@@ -63,8 +63,17 @@
 
 ### 5.6 노션 저장
 - 카드의 'notion 저장' 버튼을 누르면 지정한 노션 데이터베이스에 페이지를 만든다.
-- 페이지 속성: 이름(한국어 제목), 카테고리, URL(원문), 출처, 발행일
-- 페이지 본문: 한국어 요약
+- 페이지 속성 (노션 데이터베이스에 같은 이름과 타입으로 만들어 둔다)
+
+  | 속성 이름 | 타입 | 값 |
+  |---|---|---|
+  | 제목 | 제목(Title) | 한국어 제목 |
+  | 요약 | 텍스트(Text) | 한국어 요약 |
+  | 카테고리 | 선택(Select) | 카테고리 이름, 없으면 '미분류' |
+  | 출처 | URL | 원문 링크 |
+  | 발행일 | 날짜(Date) | 발행일 |
+
+- 페이지 본문은 비워 둔다.
 - 저장에 성공하면 노션 페이지 ID를 DB에 기록하고, 버튼을 '저장됨'으로 바꿔 중복 저장을 막는다.
 - 실패하면 오류 메시지를 보여준다.
 
@@ -134,7 +143,7 @@ src/
   lib/
     rss.js
     claude.js
-    notionMcp.js
+    notion.js
 middleware.js
 drizzle.config.js
 .env.local
@@ -155,8 +164,9 @@ NOTION_DATABASE_ID=
 2. Neon 프로젝트를 만들고 `DATABASE_URL`을 확인한다.
 3. Anthropic API 키를 발급받는다.
 4. 노션 Integration을 만들고 토큰을 발급받는다.
-5. 노션에 저장용 데이터베이스를 만들고 Integration에 공유한다.
-   - 속성: 이름(title), 카테고리(select), URL(url), 출처(select), 발행일(date)
+5. 노션에 저장용 데이터베이스를 만들고 Integration에 연결한다(데이터베이스 `…` → 연결).
+   - 속성: 제목(title), 요약(text), 카테고리(select), 출처(url), 발행일(date) — 5.6 표 참고
+6. 데이터베이스 URL에서 `?v=` 앞의 32자리 ID를 `NOTION_DATABASE_ID`에 넣는다.
 
 ## 12. 코딩 규칙
 - 변수 이름은 카멜 케이스
@@ -170,7 +180,7 @@ NOTION_DATABASE_ID=
 4. RSS 수집 + Claude 번역/요약/분류 API
 5. 메인 화면 (카드, 필터, 가져오기 버튼)
 6. 카테고리 관리 화면 / API
-7. 노션 MCP 연결 + 저장 버튼
+7. 노션 API 연결 + 저장 버튼
 
 ## 14. 완료 기준
 - 로그인하지 않으면 로그인 페이지로 이동한다.
@@ -180,7 +190,6 @@ NOTION_DATABASE_ID=
 - 'notion 저장'을 누르면 노션 데이터베이스에 페이지가 생기고, 버튼이 '저장됨'으로 바뀐다.
 
 ## 15. 범위 밖 (이번 버전)
-- 서버리스 배포 (노션 MCP stdio 방식 때문)
 - 사용자별 뉴스·카테고리 분리
 - 기존 뉴스 전체 재분류
 - 자동 주기 수집 (수집은 버튼으로만 한다)

@@ -10,7 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 화면 UI 기준(디자인 토큰, 레이아웃, 컴포넌트 스타일, 상태 화면)은 `ui.md`에 있다. 화면이나 스타일을 만들거나 고치기 전에 `ui.md`를 먼저 읽고 따른다.
 
-현재는 1단계(create-next-app + 패키지 설치)만 끝난 상태로, `src/app`에는 기본 템플릿만 있다.
+현재 PRD 13장의 7단계(노션 API 연결 + 저장 버튼)까지 구현되어 있다.
 
 ## 명령어
 
@@ -30,7 +30,7 @@ npx drizzle-kit push # Drizzle 스키마를 Neon DB에 반영 (마이그레이�
 - **인증**: Clerk가 모든 페이지와 API를 보호한다. 로그인은 접근 제어 용도일 뿐이고, 뉴스와 카테고리는 모든 사용자가 함께 쓴다(사용자별 데이터 없음).
 - **DB**: Neon Postgres + Drizzle ORM (`src/db/schema.js`, `src/db/index.js`, `drizzle.config.js`). `drizzle.config.js`는 `dotenv`로 `.env.local`을 읽는다. `articles.originalUrl`의 unique 제약이 중복 수집 방지의 기준이다. `categoryId`가 null이면 '미분류'이고, 카테고리를 삭제하면 FK `on delete set null`로 미분류가 된다.
 - **수집 흐름** (`POST /api/news/fetch`): RSS 피드마다 최근 기사 최대 10개를 가져와, DB에 이미 있는 URL은 Claude 호출 없이 건너뛴다. 새 기사만 Claude(`claude-sonnet-5-5`)에 보내 JSON(한국어 제목, 요약, 카테고리)을 받는다. 응답의 카테고리가 현재 등록된 목록에 없으면 미분류로 처리한다. 카테고리 설명은 분류 프롬프트의 힌트로 쓴다.
-- **노션 저장**: Claude를 거치지 않는다. 앱 서버가 MCP 클라이언트(`@modelcontextprotocol/sdk`의 `StdioClientTransport`)가 되어 `@notionhq/notion-mcp-server`를 stdio 자식 프로세스로 띄우고, `NOTION_TOKEN`을 넘겨 페이지 생성 도구를 직접 호출한다. 도구 이름과 인자는 `listTools()`로 확인한다. 이 방식 때문에 **로컬 실행만 지원**하며, 서버리스 배포는 범위 밖이다. MCP 코드가 들어가는 라우트는 Node.js 런타임이어야 한다.
+- **노션 저장** (`POST /api/notion/save`): Claude를 거치지 않고 `@notionhq/client`로 노션 API를 직접 호출한다. 인증은 Internal Integration 토큰(`NOTION_TOKEN`)이다. 최신 노션 API는 페이지를 데이터 소스 아래에 만들므로, `NOTION_DATABASE_ID`로 데이터베이스를 조회해 데이터 소스 ID를 얻어 부모로 쓴다. 노션 속성 이름과 타입은 PRD 5.6 표(제목, 요약, 카테고리, 출처, 발행일)와 정확히 맞아야 한다. 저장에 성공하면 `articles.notionPageId`를 기록해 중복 저장을 막는다. SDK 사용법은 설치된 `@notionhq/client` 버전의 타입/문서로 확인한다.
 - 환경 변수 목록은 PRD 10장에 있고, 값은 `.env.local`(git 제외)에 넣는다.
 
 ## 코딩 규칙
