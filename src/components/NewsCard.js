@@ -1,3 +1,4 @@
+import NotionSaveButton from "./NotionSaveButton";
 import styles from "./NewsCard.module.css";
 
 // DB의 출처 값을 화면에 보여 줄 이름으로 바꾼다
@@ -54,10 +55,7 @@ export default function NewsCard({ article }) {
           >
             원문 보기 ↗
           </a>
-          {/* 노션 저장 기능은 다음 단계에서 연결한다 */}
-          <button type="button" className={styles.notionButton}>
-            notion 저장
-          </button>
+          <NotionSaveButton articleId={article.id} isSaved={Boolean(article.notionPageId)} />
         </div>
       </div>
     </article>

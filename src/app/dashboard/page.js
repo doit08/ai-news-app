@@ -25,6 +25,7 @@ async function getArticles() {
       createdAt: articles.createdAt,
       categoryId: articles.categoryId,
       categoryName: categories.name,
+      notionPageId: articles.notionPageId,
     })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
