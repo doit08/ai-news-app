@@ -23,6 +23,10 @@ npx drizzle-kit push # Drizzle 스키마를 Neon DB에 반영 (마이그레이�
 
 테스트 프레임워크는 아직 없다.
 
+### Claude Code 명령
+
+- `/news-workflow [브랜치-이름]`: 새 기능을 개발할 때 쓴다. main 확인 → 브랜치 생성 → 개발 → ("완료" 또는 "done" 입력) lint·build 확인 후 커밋 → main 병합 → 요약 순서로 진행한다. 브랜치 이름은 영어 소문자-하이픈 형식이다. push와 브랜치 삭제는 요청할 때만 한다. 정의 파일은 `.claude/commands/news-workflow.md`이다.
+
 ## 아키텍처 요점
 
 - **Next.js 16 (App Router, JavaScript, `src/` 구조, 별칭 `@/*` → `src/*`)**. 학습 데이터와 다른 점이 많으므로 API를 쓰기 전에 `node_modules/next/dist/docs/`를 확인한다. 특히 Next.js 16에서는 `middleware.js`가 `proxy.js`로 바뀌었으므로, PRD의 `middleware.js`(Clerk 보호)는 문서를 확인하고 해당 규칙에 맞춰 만든다.
