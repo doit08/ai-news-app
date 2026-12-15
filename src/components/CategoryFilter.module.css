@@ -1,9 +1,17 @@
-/* 카테고리 탭 (ui.md 4.3): 좁은 화면에서는 가로로 스크롤한다 */
+/* 카테고리 탭 (ui.md 4.3): 좁은 화면에서는 막대 없이 가로로 스크롤한다 */
 .tabs {
   display: flex;
   gap: var(--space2);
   overflow-x: auto;
-  padding-bottom: var(--space1);
+  scrollbar-width: none;
+}
+
+/* 넓은 화면에서는 탭이 넘치면 다음 줄로 내린다 */
+@media (min-width: 768px) {
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 .tab,
@@ -51,6 +59,18 @@
 .addTab:hover {
   border-color: var(--colorPrimary);
   color: var(--colorPrimary);
+}
+
+/* 검색 결과 안내 */
+.searchResult {
+  font-size: 14px;
+  color: var(--colorTextSub);
+  overflow-wrap: anywhere;
+}
+
+/* 검색하지 않았을 때는 빈 줄의 위아래 간격이 생기지 않게 한다 */
+.searchResult:empty {
+  margin-top: calc(-1 * var(--space6));
 }
 
 /* 카드 그리드: 모바일 1열, 640px 이상 2열, 1024px 이상 3열 */

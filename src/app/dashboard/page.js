@@ -19,6 +19,7 @@ async function getArticles() {
       id: articles.id,
       source: articles.source,
       originalUrl: articles.originalUrl,
+      originalTitle: articles.originalTitle,
       titleKo: articles.titleKo,
       summaryKo: articles.summaryKo,
       publishedAt: articles.publishedAt,
