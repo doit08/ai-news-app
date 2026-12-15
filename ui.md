@@ -291,7 +291,14 @@ textarea:focus-visible {
   display: flex;
   gap: var(--space2);
   overflow-x: auto;
-  padding-bottom: var(--space1);
+  scrollbar-width: none;
+}
+
+@media (min-width: 768px) {
+  .tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 .tab,
@@ -335,7 +342,7 @@ textarea:focus-visible {
 }
 ```
 
-- 화면이 좁으면 줄바꿈하지 않고 가로로 스크롤한다.
+- 768px 이상에서는 탭이 넘치면 줄바꿈하고, 그보다 좁으면 스크롤 막대를 숨긴 채 가로로 스크롤한다.
 - '+ 카테고리 추가'를 누르면 카테고리 관리 화면(`/categories`)으로 이동한다.
 - 탭 이름 옆에 뉴스 개수를 붙일 때는 `margin-left: 4px; font-size: 12px; opacity: 0.7;`로 작게 쓴다. 예: `LLM/모델 12`
 
@@ -532,6 +539,10 @@ textarea:focus-visible {
   - 저장 완료: `notionSaved` 클래스를 더하고 '저장됨 ✓'
   - 실패: `notionFailed` 클래스를 더하고 '다시 시도'
 
+### 4.6 키워드 검색 (`SearchForm.module.css`)
+
+카테고리 탭 위에 별도 줄로 둔다. 공통 `Form.module.css`의 `.input`과 `Button.module.css`의 `.primary`를 쓰고, 폼의 최대 폭은 480px로 한다. 검색하면 탭 아래에 `'키워드' 검색 결과 N개`를 14px 보조 글자색으로 보여 준다.
+
 ---
 
 ## 5. 상태 화면
@@ -541,6 +552,7 @@ textarea:focus-visible {
 | 불러오는 중 | 카드 모양 스켈레톤 6개 (아래 `.skeleton`) |
 | 뉴스 없음 | 가운데 정렬 안내 문구 + '뉴스 가져오기' 버튼 |
 | 선택한 카테고리에 뉴스 없음 | '이 카테고리에는 아직 뉴스가 없습니다.' |
+| 검색 결과 없음 | '검색 결과가 없습니다. 다른 키워드로 검색해 보세요.' |
 | 오류 | 아래 `.errorBox` |
 
 ```css

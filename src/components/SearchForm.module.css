@@ -1,0 +1,12 @@
+/* 키워드 검색 폼 (ui.md 4.6): 입력창 + '검색' 버튼 */
+.form {
+  display: flex;
+  gap: var(--space2);
+  width: 100%;
+  max-width: 480px;
+}
+
+/* 좁은 화면에서도 버튼 글자가 줄바꿈되지 않게 한다 */
+.submitButton {
+  flex-shrink: 0;
+}
