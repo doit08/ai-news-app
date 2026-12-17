@@ -373,7 +373,7 @@ textarea:focus-visible {
 
 ### 4.5 뉴스 카드 (`NewsCard.module.css`)
 
-카드 구성(PRD 5.3): 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼.
+카드 구성(PRD 5.3): 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼, 삭제(X) 버튼.
 
 ```jsx
 <article className={styles.card}>
@@ -384,6 +384,9 @@ textarea:focus-visible {
       {article.categoryName ?? "미분류"}
     </span>
   </div>
+
+  {/* 오른쪽 위: 삭제 버튼 (실패하면 배지 아래에 오류 문구) */}
+  <NewsDeleteButton articleId={article.id} title={article.titleKo} />
 
   <h2 className={styles.title}>{article.titleKo}</h2>
   <p className={styles.summary}>{article.summary}</p>
@@ -403,6 +406,7 @@ textarea:focus-visible {
 
 ```css
 .card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: var(--space5);
@@ -421,6 +425,8 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space2);
+  /* 오른쪽 위 삭제 버튼과 겹치지 않게 비운다 */
+  padding-right: var(--space6);
   font-size: 12px;
   font-weight: 500;
 }
@@ -445,6 +451,37 @@ textarea:focus-visible {
 .uncategorizedBadge {
   background: var(--colorMuted);
   color: var(--colorTextFaint);
+}
+
+/* 삭제 버튼: 카드 오른쪽 위 모서리 */
+.deleteButton {
+  position: absolute;
+  top: var(--space3);
+  right: var(--space3);
+  width: 28px;
+  height: 28px;
+  background: transparent;
+  border: none;
+  border-radius: var(--radiusMd);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--colorTextFaint);
+}
+
+.deleteButton:hover {
+  background: var(--colorDangerSoft);
+  color: var(--colorDanger);
+}
+
+.deleteButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.deleteError {
+  margin-top: var(--space2);
+  font-size: 12px;
+  color: var(--colorDanger);
 }
 
 /* 여러 줄 말줄임 공통 */
@@ -538,6 +575,7 @@ textarea:focus-visible {
   - 저장 중: `disabled`와 함께 '저장 중…'
   - 저장 완료: `notionSaved` 클래스를 더하고 '저장됨 ✓'
   - 실패: `notionFailed` 클래스를 더하고 '다시 시도'
+- 삭제(X) 버튼은 카드 오른쪽 위에 두고, 누르면 확인을 받은 뒤 삭제한다. 처리하는 동안 `disabled`로 바꾸고, 실패하면 배지 아래에 `deleteError`로 이유를 보여 준다.
 
 ### 4.6 키워드 검색 (`SearchForm.module.css`)
 

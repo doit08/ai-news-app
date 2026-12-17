@@ -49,7 +49,9 @@
 
 ### 5.3 뉴스 카드 목록
 - 최신순으로 카드 그리드에 표시한다.
-- 카드 구성: 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼
+- 카드 구성: 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼, 삭제(X) 버튼
+- 카드 오른쪽 위의 X 버튼을 누르면 확인을 받은 뒤 뉴스를 삭제하고 목록에서 없앤다. 노션에 저장한 페이지는 지우지 않는다.
+- 삭제한 뉴스는 DB 행을 남기고 `deletedAt`만 기록해, 다음 수집 때 다시 들어오지 않게 한다.
 
 ### 5.4 카테고리 필터
 - 상단 탭에서 '전체', 각 카테고리, '미분류'를 골라 해당 뉴스만 본다.
@@ -105,6 +107,7 @@
 | categoryId | FK → categories, nullable | null이면 미분류 (삭제 시 set null) |
 | publishedAt | timestamp | 발행일 |
 | notionPageId | text, nullable | null이면 노션에 저장 안 됨 |
+| deletedAt | timestamp, nullable | null이 아니면 삭제한 뉴스 (재수집 방지용으로 행은 남김) |
 | createdAt | timestamp | |
 
 뉴스와 카테고리는 로그인한 모든 사용자가 함께 쓴다. 로그인은 접근 제어 용도다.
@@ -114,6 +117,7 @@
 |---|---|---|
 | POST | `/api/news/fetch` | RSS 수집 → Claude 처리 → 저장 |
 | GET | `/api/news?categoryId=` | 뉴스 목록 (필터) |
+| DELETE | `/api/news/[id]` | 뉴스 삭제 |
 | GET / POST | `/api/categories` | 카테고리 목록 / 추가 |
 | PATCH / DELETE | `/api/categories/[id]` | 카테고리 수정 / 삭제 |
 | POST | `/api/notion/save` | `{ articleId }` 노션 저장 |

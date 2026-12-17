@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import Header from "@/components/Header";
@@ -11,7 +11,7 @@ export const metadata = {
   title: "카테고리 관리 | AI 뉴스 수집기",
 };
 
-// 카테고리 목록과 카테고리별 뉴스 수 (등록한 순서)
+// 카테고리 목록과 카테고리별 뉴스 수 (삭제한 뉴스 제외, 등록한 순서)
 async function getCategoriesWithCount() {
   return db
     .select({
@@ -21,7 +21,7 @@ async function getCategoriesWithCount() {
       articleCount: count(articles.id),
     })
     .from(categories)
-    .leftJoin(articles, eq(articles.categoryId, categories.id))
+    .leftJoin(articles, and(eq(articles.categoryId, categories.id), isNull(articles.deletedAt)))
     .groupBy(categories.id)
     .orderBy(asc(categories.id));
 }

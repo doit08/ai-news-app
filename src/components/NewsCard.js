@@ -1,3 +1,4 @@
+import NewsDeleteButton from "./NewsDeleteButton";
 import NotionSaveButton from "./NotionSaveButton";
 import styles from "./NewsCard.module.css";
 
@@ -19,7 +20,7 @@ function formatDate(date) {
   return `${getPart("year")}.${getPart("month")}.${getPart("day")}`;
 }
 
-// 뉴스 카드 한 장: 출처, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 노션 저장 버튼
+// 뉴스 카드 한 장: 출처, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 노션 저장 버튼, 삭제 버튼
 export default function NewsCard({ article }) {
   // 발행일이 없는 기사는 수집한 날짜를 대신 보여 준다
   const displayDate = article.publishedAt ?? article.createdAt;
@@ -37,6 +38,8 @@ export default function NewsCard({ article }) {
           {article.categoryName ?? "미분류"}
         </span>
       </div>
+
+      <NewsDeleteButton articleId={article.id} title={article.titleKo} />
 
       <h2 className={styles.title}>{article.titleKo}</h2>
       <p className={styles.summary}>{article.summaryKo}</p>
