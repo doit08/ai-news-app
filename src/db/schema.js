@@ -33,5 +33,7 @@ export const articles = pgTable("articles", {
   publishedAt: timestamp("published_at", { withTimezone: true }),
   // null이면 아직 노션에 저장하지 않은 기사
   notionPageId: text("notion_page_id"),
+  // null이 아니면 삭제한 기사 (행을 남겨 두어 같은 URL이 다시 수집되지 않게 한다)
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

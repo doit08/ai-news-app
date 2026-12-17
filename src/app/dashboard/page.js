@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { asc, desc, eq, sql } from "drizzle-orm";
+import { asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import Header from "@/components/Header";
@@ -12,7 +12,7 @@ export const metadata = {
   title: "대시보드 | AI 뉴스 수집기",
 };
 
-// 기사와 카테고리 이름을 함께 가져온다 (최신순, 발행일이 없으면 맨 뒤)
+// 삭제하지 않은 기사와 카테고리 이름을 함께 가져온다 (최신순, 발행일이 없으면 맨 뒤)
 async function getArticles() {
   return db
     .select({
@@ -30,6 +30,7 @@ async function getArticles() {
     })
     .from(articles)
     .leftJoin(categories, eq(articles.categoryId, categories.id))
+    .where(isNull(articles.deletedAt))
     .orderBy(sql`${articles.publishedAt} desc nulls last`, desc(articles.createdAt));
 }
 

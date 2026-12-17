@@ -26,7 +26,7 @@ export async function POST(request) {
       })
       .from(articles)
       .leftJoin(categories, eq(articles.categoryId, categories.id))
-      .where(eq(articles.id, articleId));
+      .where(and(eq(articles.id, articleId), isNull(articles.deletedAt)));
 
     if (!article) {
       return Response.json({ error: "저장할 뉴스를 찾을 수 없습니다." }, { status: 404 });

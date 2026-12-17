@@ -47,6 +47,7 @@ export async function POST() {
 
   try {
     // Claude 호출 전에 DB에 이미 있는 URL을 빼서 불필요한 호출을 막는다
+    // 삭제한 기사도 행이 남아 있으므로 여기서 함께 걸러진다
     const existingRows = await db
       .select({ originalUrl: articles.originalUrl })
       .from(articles)
