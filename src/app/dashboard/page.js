@@ -99,12 +99,33 @@ async function NewsBoard() {
   return <CategoryFilter articles={articleList} categories={categoryList} />;
 }
 
+// 뉴스 카드 한 장 모양의 스켈레톤: 배지, 제목 2줄, 요약 3줄, 날짜와 버튼 자리
+function NewsCardSkeleton() {
+  return (
+    <div className={styles.skeletonCard}>
+      <div className={styles.skeletonRow}>
+        <div className={`${styles.skeletonBar} ${styles.skeletonBadge}`} />
+        <div className={`${styles.skeletonBar} ${styles.skeletonBadge}`} />
+      </div>
+      <div className={`${styles.skeletonBar} ${styles.skeletonTitle}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonTitle} ${styles.skeletonShort}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonText} ${styles.skeletonTextFirst}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonText}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonText} ${styles.skeletonShort}`} />
+      <div className={styles.skeletonFooter}>
+        <div className={`${styles.skeletonBar} ${styles.skeletonDate}`} />
+        <div className={`${styles.skeletonBar} ${styles.skeletonButton}`} />
+      </div>
+    </div>
+  );
+}
+
 // 불러오는 동안 보여 줄 카드 모양 스켈레톤 6개
 function NewsBoardSkeleton() {
   return (
     <div className={styles.grid} aria-busy="true" aria-label="뉴스를 불러오는 중">
       {Array.from({ length: 6 }, (_, index) => (
-        <div key={index} className={styles.skeleton} />
+        <NewsCardSkeleton key={index} />
       ))}
     </div>
   );

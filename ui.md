@@ -587,7 +587,7 @@ textarea:focus-visible {
 
 | 상태 | 표시 방법 |
 | --- | --- |
-| 불러오는 중 | 카드 모양 스켈레톤 6개 (아래 `.skeleton`) |
+| 불러오는 중 | 뉴스 목록: 실제 카드 모양 스켈레톤 6개 (아래 `.skeletonCard`). 그 밖의 화면: 아래 `.skeleton` 막대 |
 | 뉴스 없음 | 가운데 정렬 안내 문구 + '뉴스 가져오기' 버튼 |
 | 선택한 카테고리에 뉴스 없음 | '이 카테고리에는 아직 뉴스가 없습니다.' |
 | 검색 결과 없음 | '검색 결과가 없습니다. 다른 키워드로 검색해 보세요.' |
@@ -605,6 +605,27 @@ textarea:focus-visible {
   50% {
     opacity: 0.5;
   }
+}
+
+/* 뉴스 카드 스켈레톤: 카드(4.5)와 같은 틀에 회색 막대(.skeletonBar)를 넣는다.
+   배지 2개(72×22px) → 제목 2줄(16px, 둘째 줄 60%) → 요약 3줄(12px, 셋째 줄 60%)
+   → 맨 아래 날짜(80×12px)와 버튼(120×24px) 자리.
+   막대는 pulse로 깜빡이고, prefers-reduced-motion이면 멈춘다. */
+.skeletonCard {
+  display: flex;
+  flex-direction: column;
+  min-height: 220px;
+  padding: var(--space5);
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  border-radius: var(--radiusLg);
+  box-shadow: var(--shadowSm);
+}
+
+.skeletonBar {
+  border-radius: var(--radiusFull);
+  background: var(--colorBorder);
+  animation: pulse 1.5s ease-in-out infinite;
 }
 
 .empty {
