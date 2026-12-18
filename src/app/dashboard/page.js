@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { asc, desc, eq, isNull, sql } from "drizzle-orm";
+import { asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import Header from "@/components/Header";
@@ -42,6 +42,31 @@ async function getCategories() {
     .orderBy(asc(categories.id));
 }
 
+// 삭제하지 않은 뉴스의 총 개수
+async function getArticleCount() {
+  const [row] = await db
+    .select({ total: count() })
+    .from(articles)
+    .where(isNull(articles.deletedAt));
+  return row?.total ?? 0;
+}
+
+// 페이지 제목 옆 뉴스 개수 배지: 요청마다 DB에서 새로 읽는다
+async function NewsCountBadge() {
+  await connection();
+
+  let total;
+  try {
+    total = await getArticleCount();
+  } catch (error) {
+    // 개수를 못 읽어도 목록 영역에서 오류를 보여 주므로 배지만 숨긴다
+    console.error("뉴스 개수를 불러오지 못했습니다.", error);
+    return null;
+  }
+
+  return <span className={styles.countBadge}>총 {total.toLocaleString("ko-KR")}개의 뉴스</span>;
+}
+
 // 카테고리 탭 + 뉴스 카드 목록: 요청마다 DB에서 새로 읽는다
 async function NewsBoard() {
   await connection();
@@ -52,7 +77,11 @@ async function NewsBoard() {
     [articleList, categoryList] = await Promise.all([getArticles(), getCategories()]);
   } catch (error) {
     console.error("뉴스 목록을 불러오지 못했습니다.", error);
-    return <div className={styles.errorBox}>뉴스 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.</div>;
+    return (
+      <div className={styles.errorBox}>
+        뉴스 목록을 불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요.
+      </div>
+    );
   }
 
   if (articleList.length === 0) {
@@ -91,7 +120,12 @@ export default function DashboardPage() {
       <main className={styles.container}>
         <div className={styles.pageHead}>
           <div>
-            <h1 className={styles.pageTitle}>오늘의 AI 뉴스</h1>
+            <div className={styles.titleRow}>
+              <h1 className={styles.pageTitle}>오늘의 AI 뉴스</h1>
+              <Suspense fallback={null}>
+                <NewsCountBadge />
+              </Suspense>
+            </div>
             <p className={styles.pageDesc}>해외 AI 뉴스를 한국어로 요약해 모았습니다.</p>
           </div>
           <FetchButton />

@@ -28,6 +28,25 @@
   letter-spacing: -0.01em;
 }
 
+/* 페이지 제목 + 뉴스 개수 배지 */
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space3);
+}
+
+/* 뉴스 총 개수 배지 (카드의 카테고리 배지와 같은 인디고 톤) */
+.countBadge {
+  padding: 2px 10px;
+  border-radius: var(--radiusFull);
+  background: var(--colorPrimarySoft);
+  color: var(--colorPrimaryText);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
 .pageDesc {
   margin-top: var(--space1);
   font-size: 14px;
