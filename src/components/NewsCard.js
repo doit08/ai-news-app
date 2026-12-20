@@ -20,18 +20,14 @@ function formatDate(date) {
   return `${getPart("year")}.${getPart("month")}.${getPart("day")}`;
 }
 
-// 뉴스 카드 한 장: 출처, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 노션 저장 버튼, 삭제 버튼
+// 뉴스 카드 한 장: 카테고리, 한국어 제목, 출처와 발행일, 요약, 원문 링크, 노션 저장 버튼, 삭제 버튼
 export default function NewsCard({ article }) {
   // 발행일이 없는 기사는 수집한 날짜를 대신 보여 준다
   const displayDate = article.publishedAt ?? article.createdAt;
 
   return (
     <article className={styles.card}>
-      {/* 윗줄: 출처 배지 + 카테고리 */}
       <div className={styles.badges}>
-        <span className={styles.sourceBadge}>
-          {sourceNames[article.source] ?? article.source}
-        </span>
         <span
           className={article.categoryName ? styles.categoryBadge : styles.uncategorizedBadge}
         >
@@ -42,21 +38,32 @@ export default function NewsCard({ article }) {
       <NewsDeleteButton articleId={article.id} title={article.titleKo} />
 
       <h2 className={styles.title}>{article.titleKo}</h2>
-      <p className={styles.summary}>{article.summaryKo}</p>
 
-      {/* 아랫줄: 발행일 + 동작 버튼 (카드 맨 아래에 붙인다) */}
-      <div className={styles.footer}>
+      {/* 출처 정보: 매체 이름 + 발행일 */}
+      <div className={styles.byline}>
+        <span className={styles.source}>{sourceNames[article.source] ?? article.source}</span>
         <time className={styles.date} dateTime={displayDate.toISOString()}>
           {formatDate(displayDate)}
         </time>
+      </div>
+
+      <p className={styles.summary}>{article.summaryKo}</p>
+
+      {/* 아랫줄: 동작 버튼 (카드 맨 아래에 붙인다) */}
+      <div className={styles.footer}>
         <div className={styles.actions}>
+          {/* 클릭 영역이 카드 전체로 넓어진다 (NewsCard.module.css의 .link::after) */}
           <a
             href={article.originalUrl}
             target="_blank"
             rel="noopener noreferrer"
             className={styles.link}
+            aria-label={`원문 보기: ${article.titleKo} (새 탭)`}
           >
-            원문 보기 ↗
+            원문 보기
+            <span className={styles.linkIcon} aria-hidden="true">
+              ↗
+            </span>
           </a>
           <NotionSaveButton articleId={article.id} isSaved={Boolean(article.notionPageId)} />
         </div>

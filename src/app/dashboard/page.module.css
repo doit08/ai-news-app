@@ -57,7 +57,7 @@
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space4);
+  gap: var(--space5);
 }
 
 @media (min-width: 640px) {
@@ -76,8 +76,8 @@
 .skeletonCard {
   display: flex;
   flex-direction: column;
-  min-height: 220px;
-  padding: var(--space5);
+  min-height: 360px;
+  padding: var(--space6);
   background: var(--colorSurface);
   border: 1px solid var(--colorBorder);
   border-radius: var(--radiusLg);
@@ -91,12 +91,7 @@
   animation: pulse 1.5s ease-in-out infinite;
 }
 
-/* 윗줄: 출처 배지 + 카테고리 배지 자리 */
-.skeletonRow {
-  display: flex;
-  gap: var(--space2);
-}
-
+/* 윗줄: 카테고리 배지 자리 */
 .skeletonBadge {
   width: 72px;
   height: 22px;
@@ -104,22 +99,29 @@
 
 /* 제목 자리 (2줄) */
 .skeletonTitle {
-  height: 16px;
+  height: 18px;
   margin-top: var(--space2);
 }
 
-.skeletonRow + .skeletonTitle {
+.skeletonBadge + .skeletonTitle {
   margin-top: var(--space4);
 }
 
-/* 요약 자리 (3줄) */
+/* 출처와 발행일 자리 */
+.skeletonByline {
+  width: 140px;
+  height: 12px;
+  margin-top: var(--space3);
+}
+
+/* 요약 자리 (5줄) */
 .skeletonText {
   height: 12px;
-  margin-top: var(--space2);
+  margin-top: var(--space3);
 }
 
 .skeletonTextFirst {
-  margin-top: var(--space4);
+  margin-top: var(--space5);
 }
 
 /* 마지막 줄은 짧게 해서 문장이 끝나는 느낌을 준다 */
@@ -127,23 +129,23 @@
   width: 60%;
 }
 
-/* 아랫줄: 날짜 + 버튼 자리 (카드 맨 아래에 붙인다) */
+/* 아랫줄: 원문 링크 + 버튼 자리 (카드 맨 아래에 붙인다) */
 .skeletonFooter {
   margin-top: auto;
-  padding-top: var(--space4);
+  padding-top: var(--space5);
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
-.skeletonDate {
+.skeletonLink {
   width: 80px;
   height: 12px;
 }
 
 .skeletonButton {
-  width: 120px;
-  height: 24px;
+  width: 88px;
+  height: 32px;
   border-radius: var(--radiusMd);
 }
 

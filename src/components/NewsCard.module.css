@@ -2,38 +2,27 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space5);
+  padding: var(--space6);
   background: var(--colorSurface);
   border: 1px solid var(--colorBorder);
   border-radius: var(--radiusLg);
   box-shadow: var(--shadowSm);
-  transition: box-shadow 0.15s;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
-.card:hover {
-  box-shadow: var(--shadowMd);
-}
-
+/* 카테고리 배지: 카드에서 유일한 배지로 두어 먼저 눈에 띄게 한다 */
 .badges {
   display: flex;
-  align-items: center;
-  gap: var(--space2);
   /* 오른쪽 위 삭제 버튼과 겹치지 않게 비운다 */
   padding-right: var(--space6);
   font-size: 12px;
   font-weight: 500;
 }
 
-.sourceBadge,
 .categoryBadge,
 .uncategorizedBadge {
   padding: 2px 10px;
   border-radius: var(--radiusFull);
-}
-
-.sourceBadge {
-  background: var(--colorMuted);
-  color: var(--colorTextSub);
 }
 
 .categoryBadge {
@@ -43,14 +32,15 @@
 
 .uncategorizedBadge {
   background: var(--colorMuted);
-  color: var(--colorTextFaint);
+  color: var(--colorTextSub);
 }
 
-/* 삭제 버튼: 카드 오른쪽 위 모서리 */
+/* 삭제 버튼: 카드 오른쪽 위 모서리 (카드 전체를 덮는 원문 링크보다 위에 둔다) */
 .deleteButton {
   position: absolute;
-  top: var(--space3);
-  right: var(--space3);
+  top: var(--space5);
+  right: var(--space4);
+  z-index: 1;
   width: 28px;
   height: 28px;
   background: transparent;
@@ -59,6 +49,7 @@
   font-size: 14px;
   line-height: 1;
   color: var(--colorTextFaint);
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 .deleteButton:hover {
@@ -84,66 +75,99 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .title {
   margin-top: var(--space3);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.summary {
-  margin-top: var(--space2);
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--colorTextSub);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  transition: color 0.2s ease-out;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
-.footer {
-  margin-top: auto;
-  padding-top: var(--space4);
+/* 출처 정보: 매체 이름을 날짜보다 진하게 */
+.byline {
+  margin-top: var(--space2);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+  flex-wrap: wrap;
+  column-gap: var(--space2);
+  font-size: 13px;
+}
+
+.source {
+  font-weight: 600;
+  color: var(--colorText);
 }
 
 .date {
   color: var(--colorTextFaint);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  margin-top: var(--space3);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--colorTextSub);
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+/* 아랫줄을 카드 맨 아래에 붙인다 (padding-top은 요약과 구분선 사이 간격) */
+.footer {
+  margin-top: auto;
+  padding-top: var(--space5);
 }
 
 .actions {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space3);
+  padding-top: var(--space4);
+  border-top: 1px solid var(--colorBorder);
 }
 
 .link {
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--colorPrimary);
 }
 
-.link:hover {
-  color: var(--colorPrimaryHover);
+/* 원문 링크의 클릭 영역을 카드 전체로 넓힌다 */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radiusLg);
+}
+
+.linkIcon {
+  display: inline-block;
+  margin-left: var(--space1);
+  transition: transform 0.2s ease-out;
 }
 
 .notionButton {
-  padding: 4px 10px;
+  position: relative;
+  z-index: 1;
+  padding: 6px var(--space3);
   background: var(--colorSurface);
-  border: 1px solid var(--colorBorder);
+  border: 1px solid var(--colorBorderStrong);
   border-radius: var(--radiusMd);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--colorTextSub);
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 .notionButton:hover {
-  background: var(--colorBg);
+  background: var(--colorMuted);
+  color: var(--colorText);
 }
 
 .notionButton:disabled {
@@ -151,12 +175,50 @@
   opacity: 0.6;
 }
 
-.notionSaved {
+/* 저장 완료는 읽어야 하는 정보이므로 비활성 상태여도 흐리게 하지 않는다 */
+.notionSaved,
+.notionSaved:hover,
+.notionSaved:disabled {
+  background: var(--colorSuccessSoft);
+  border-color: transparent;
   color: var(--colorSuccess);
-  border-color: var(--colorSuccessSoft);
+  opacity: 1;
 }
 
-.notionFailed {
-  color: var(--colorDanger);
+.notionFailed,
+.notionFailed:hover {
   border-color: var(--colorDangerBorder);
+  color: var(--colorDanger);
+}
+
+/* 카드 hover: 누르면 원문이 열린다는 것을 알린다.
+   다른 동작을 하는 버튼 위에 있을 때는 반응하지 않는다 */
+@media (hover: hover) {
+  .card:hover:not(:has(button:hover)) {
+    border-color: var(--colorPrimary);
+    box-shadow: var(--shadowMd);
+  }
+
+  .card:hover:not(:has(button:hover)) .title {
+    color: var(--colorPrimaryText);
+  }
+
+  .card:hover:not(:has(button:hover)) .linkIcon {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에게는 전환 효과를 쓰지 않는다 */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .title,
+  .linkIcon,
+  .deleteButton,
+  .notionButton {
+    transition: none;
+  }
+
+  .card:hover:not(:has(button:hover)) .linkIcon {
+    transform: none;
+  }
 }

@@ -99,21 +99,21 @@ async function NewsBoard() {
   return <CategoryFilter articles={articleList} categories={categoryList} />;
 }
 
-// 뉴스 카드 한 장 모양의 스켈레톤: 배지, 제목 2줄, 요약 3줄, 날짜와 버튼 자리
+// 뉴스 카드 한 장 모양의 스켈레톤: 배지, 제목 2줄, 출처, 요약 5줄, 링크와 버튼 자리
 function NewsCardSkeleton() {
   return (
     <div className={styles.skeletonCard}>
-      <div className={styles.skeletonRow}>
-        <div className={`${styles.skeletonBar} ${styles.skeletonBadge}`} />
-        <div className={`${styles.skeletonBar} ${styles.skeletonBadge}`} />
-      </div>
+      <div className={`${styles.skeletonBar} ${styles.skeletonBadge}`} />
       <div className={`${styles.skeletonBar} ${styles.skeletonTitle}`} />
       <div className={`${styles.skeletonBar} ${styles.skeletonTitle} ${styles.skeletonShort}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonByline}`} />
       <div className={`${styles.skeletonBar} ${styles.skeletonText} ${styles.skeletonTextFirst}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonText}`} />
+      <div className={`${styles.skeletonBar} ${styles.skeletonText}`} />
       <div className={`${styles.skeletonBar} ${styles.skeletonText}`} />
       <div className={`${styles.skeletonBar} ${styles.skeletonText} ${styles.skeletonShort}`} />
       <div className={styles.skeletonFooter}>
-        <div className={`${styles.skeletonBar} ${styles.skeletonDate}`} />
+        <div className={`${styles.skeletonBar} ${styles.skeletonLink}`} />
         <div className={`${styles.skeletonBar} ${styles.skeletonButton}`} />
       </div>
     </div>
