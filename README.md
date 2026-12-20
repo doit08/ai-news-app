@@ -139,3 +139,8 @@ ui.md                        화면 UI 기준
 
 - [PRD.md](PRD.md): 요구사항, 데이터 모델, API, 구현 순서
 - [ui.md](ui.md): 디자인 토큰, 레이아웃, 컴포넌트 스타일
+
+## 사용한 플러그인
+
+- Frontend Design: UI 디자인 품질 향상
+- commit-commands: 깃 워크플로 자동화
