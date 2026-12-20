@@ -57,7 +57,7 @@ AI 뉴스 수집기의 화면을 만들 때 따르는 UI 기준이다. 메인 �
   --colorDanger: #dc2626;
   --colorDangerSoft: #fef2f2;
   --colorDangerBorder: #fecaca;
-  --colorSuccess: #059669;
+  --colorSuccess: #047857;
   --colorSuccessSoft: #ecfdf5;
 
   /* 간격 (4px 단위) */
@@ -123,12 +123,14 @@ textarea:focus-visible {
 | --- | --- |
 | 앱 이름(헤더) | 18px / 700 |
 | 페이지 제목 | 24px / 700 / `letter-spacing: -0.01em` |
-| 카드 제목 | 16px / 600 / 1.4 |
-| 카드 요약 | 14px / 400 / 1.7 |
-| 배지, 날짜 | 12px / 500 |
+| 카드 제목 | 18px / 700 / 1.45 / `letter-spacing: -0.01em` |
+| 카드 출처, 날짜 | 13px / 출처 600, 날짜 400 |
+| 카드 요약 | 15px / 400 / 1.7 |
+| 카드 링크, 버튼 | 13px / 링크 600, 버튼 500 |
+| 배지 | 12px / 500 |
 
 - 한국어 문장이 단어 중간에서 끊기지 않도록 본문 영역에 `word-break: keep-all`을 준다.
-- 카드 제목은 2줄, 요약은 3줄까지만 보여 준다(4.5의 `lineClamp` 참고).
+- 카드 제목은 3줄, 요약은 5줄까지만 보여 준다(4.5의 `lineClamp` 참고).
 
 ---
 
@@ -352,7 +354,7 @@ textarea:focus-visible {
 .grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space4);
+  gap: var(--space5);
 }
 
 @media (min-width: 640px) {
@@ -373,30 +375,47 @@ textarea:focus-visible {
 
 ### 4.5 뉴스 카드 (`NewsCard.module.css`)
 
-카드 구성(PRD 5.3): 출처 배지, 카테고리, 한국어 제목, 요약, 발행일, 원문 링크, 'notion 저장' 버튼, 삭제(X) 버튼.
+카드 구성(PRD 5.3): 카테고리, 한국어 제목, 출처와 발행일, 요약, 원문 링크, 'notion 저장' 버튼, 삭제(X) 버튼.
 
 ```jsx
 <article className={styles.card}>
-  {/* 윗줄: 출처 배지 + 카테고리 */}
   <div className={styles.badges}>
-    <span className={styles.sourceBadge}>{article.source}</span>
-    <span className={article.categoryName ? styles.categoryBadge : styles.uncategorizedBadge}>
+    <span
+      className={article.categoryName ? styles.categoryBadge : styles.uncategorizedBadge}
+    >
       {article.categoryName ?? "미분류"}
     </span>
   </div>
 
-  {/* 오른쪽 위: 삭제 버튼 (실패하면 배지 아래에 오류 문구) */}
   <NewsDeleteButton articleId={article.id} title={article.titleKo} />
 
   <h2 className={styles.title}>{article.titleKo}</h2>
+
+  {/* 출처 정보: 매체 이름 + 발행일 */}
+  <div className={styles.byline}>
+    <span className={styles.source}>{article.source}</span>
+    <time className={styles.date}>
+      {formattedDate}
+    </time>
+  </div>
+
   <p className={styles.summary}>{article.summary}</p>
 
-  {/* 아랫줄: 발행일 + 동작 버튼 (카드 맨 아래에 붙인다) */}
+  {/* 아랫줄: 동작 버튼 (카드 맨 아래에 붙인다) */}
   <div className={styles.footer}>
-    <time className={styles.date}>{formattedDate}</time>
     <div className={styles.actions}>
-      <a href={article.originalUrl} target="_blank" rel="noopener noreferrer" className={styles.link}>
-        원문 보기 ↗
+      {/* 클릭 영역이 카드 전체로 넓어진다 (NewsCard.module.css의 .link::after) */}
+      <a
+        href={article.originalUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={styles.link}
+        aria-label={`원문 보기: ${article.titleKo} (새 탭)`}
+      >
+        원문 보기
+        <span className={styles.linkIcon} aria-hidden="true">
+          ↗
+        </span>
       </a>
       <button className={styles.notionButton}>notion 저장</button>
     </div>
@@ -409,38 +428,27 @@ textarea:focus-visible {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--space5);
+  padding: var(--space6);
   background: var(--colorSurface);
   border: 1px solid var(--colorBorder);
   border-radius: var(--radiusLg);
   box-shadow: var(--shadowSm);
-  transition: box-shadow 0.15s;
+  transition: border-color 0.2s ease-out, box-shadow 0.2s ease-out;
 }
 
-.card:hover {
-  box-shadow: var(--shadowMd);
-}
-
+/* 카테고리 배지: 카드에서 유일한 배지로 두어 먼저 눈에 띄게 한다 */
 .badges {
   display: flex;
-  align-items: center;
-  gap: var(--space2);
   /* 오른쪽 위 삭제 버튼과 겹치지 않게 비운다 */
   padding-right: var(--space6);
   font-size: 12px;
   font-weight: 500;
 }
 
-.sourceBadge,
 .categoryBadge,
 .uncategorizedBadge {
   padding: 2px 10px;
   border-radius: var(--radiusFull);
-}
-
-.sourceBadge {
-  background: var(--colorMuted);
-  color: var(--colorTextSub);
 }
 
 .categoryBadge {
@@ -450,14 +458,15 @@ textarea:focus-visible {
 
 .uncategorizedBadge {
   background: var(--colorMuted);
-  color: var(--colorTextFaint);
+  color: var(--colorTextSub);
 }
 
-/* 삭제 버튼: 카드 오른쪽 위 모서리 */
+/* 삭제 버튼: 카드 오른쪽 위 모서리 (카드 전체를 덮는 원문 링크보다 위에 둔다) */
 .deleteButton {
   position: absolute;
-  top: var(--space3);
-  right: var(--space3);
+  top: var(--space5);
+  right: var(--space4);
+  z-index: 1;
   width: 28px;
   height: 28px;
   background: transparent;
@@ -466,6 +475,7 @@ textarea:focus-visible {
   font-size: 14px;
   line-height: 1;
   color: var(--colorTextFaint);
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 .deleteButton:hover {
@@ -491,66 +501,99 @@ textarea:focus-visible {
   -webkit-box-orient: vertical;
   overflow: hidden;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 .title {
   margin-top: var(--space3);
-  font-size: 16px;
-  font-weight: 600;
-  line-height: 1.4;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-}
-
-.summary {
-  margin-top: var(--space2);
-  font-size: 14px;
-  line-height: 1.7;
-  color: var(--colorTextSub);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  transition: color 0.2s ease-out;
   -webkit-line-clamp: 3;
   line-clamp: 3;
 }
 
-.footer {
-  margin-top: auto;
-  padding-top: var(--space4);
+/* 출처 정보: 매체 이름을 날짜보다 진하게 */
+.byline {
+  margin-top: var(--space2);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 12px;
+  flex-wrap: wrap;
+  column-gap: var(--space2);
+  font-size: 13px;
+}
+
+.source {
+  font-weight: 600;
+  color: var(--colorText);
 }
 
 .date {
   color: var(--colorTextFaint);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary {
+  margin-top: var(--space3);
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--colorTextSub);
+  -webkit-line-clamp: 5;
+  line-clamp: 5;
+}
+
+/* 아랫줄을 카드 맨 아래에 붙인다 (padding-top은 요약과 구분선 사이 간격) */
+.footer {
+  margin-top: auto;
+  padding-top: var(--space5);
 }
 
 .actions {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space3);
+  padding-top: var(--space4);
+  border-top: 1px solid var(--colorBorder);
 }
 
 .link {
-  font-weight: 500;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--colorPrimary);
 }
 
-.link:hover {
-  color: var(--colorPrimaryHover);
+/* 원문 링크의 클릭 영역을 카드 전체로 넓힌다 */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radiusLg);
+}
+
+.linkIcon {
+  display: inline-block;
+  margin-left: var(--space1);
+  transition: transform 0.2s ease-out;
 }
 
 .notionButton {
-  padding: 4px 10px;
+  position: relative;
+  z-index: 1;
+  padding: 6px var(--space3);
   background: var(--colorSurface);
-  border: 1px solid var(--colorBorder);
+  border: 1px solid var(--colorBorderStrong);
   border-radius: var(--radiusMd);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--colorTextSub);
+  transition: background-color 0.2s ease-out, color 0.2s ease-out;
 }
 
 .notionButton:hover {
-  background: var(--colorBg);
+  background: var(--colorMuted);
+  color: var(--colorText);
 }
 
 .notionButton:disabled {
@@ -558,19 +601,59 @@ textarea:focus-visible {
   opacity: 0.6;
 }
 
-.notionSaved {
+/* 저장 완료는 읽어야 하는 정보이므로 비활성 상태여도 흐리게 하지 않는다 */
+.notionSaved,
+.notionSaved:hover,
+.notionSaved:disabled {
+  background: var(--colorSuccessSoft);
+  border-color: transparent;
   color: var(--colorSuccess);
-  border-color: var(--colorSuccessSoft);
+  opacity: 1;
 }
 
-.notionFailed {
-  color: var(--colorDanger);
+.notionFailed,
+.notionFailed:hover {
   border-color: var(--colorDangerBorder);
+  color: var(--colorDanger);
+}
+
+/* 카드 hover: 누르면 원문이 열린다는 것을 알린다.
+   다른 동작을 하는 버튼 위에 있을 때는 반응하지 않는다 */
+@media (hover: hover) {
+  .card:hover:not(:has(button:hover)) {
+    border-color: var(--colorPrimary);
+    box-shadow: var(--shadowMd);
+  }
+
+  .card:hover:not(:has(button:hover)) .title {
+    color: var(--colorPrimaryText);
+  }
+
+  .card:hover:not(:has(button:hover)) .linkIcon {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* 움직임 줄이기 설정을 켠 사용자에게는 전환 효과를 쓰지 않는다 */
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .title,
+  .linkIcon,
+  .deleteButton,
+  .notionButton {
+    transition: none;
+  }
+
+  .card:hover:not(:has(button:hover)) .linkIcon {
+    transform: none;
+  }
 }
 ```
 
 - 카테고리가 없으면(미분류) `uncategorizedBadge`를 쓰고 '미분류'라고 쓴다.
 - 발행일은 `YYYY.MM.DD` 형식으로 보여 준다.
+- 카드 전체를 누르면 원문이 새 탭으로 열린다. 원문 링크의 `::after`를 카드 크기로 넓혀 만들고, 삭제·notion 버튼은 `z-index: 1`로 그 위에 둔다.
+- hover하면 테두리·제목 색과 화살표가 함께 바뀐다. 버튼 위에 있을 때는 카드가 반응하지 않는다.
 - 'notion 저장' 버튼 상태:
   - 저장 중: `disabled`와 함께 '저장 중…'
   - 저장 완료: `notionSaved` 클래스를 더하고 '저장됨 ✓'
@@ -608,14 +691,14 @@ textarea:focus-visible {
 }
 
 /* 뉴스 카드 스켈레톤: 카드(4.5)와 같은 틀에 회색 막대(.skeletonBar)를 넣는다.
-   배지 2개(72×22px) → 제목 2줄(16px, 둘째 줄 60%) → 요약 3줄(12px, 셋째 줄 60%)
-   → 맨 아래 날짜(80×12px)와 버튼(120×24px) 자리.
+   배지(72×22px) → 제목 2줄(18px, 둘째 줄 60%) → 출처(140×12px)
+   → 요약 5줄(12px, 마지막 줄 60%) → 맨 아래 링크(80×12px)와 버튼(88×32px) 자리.
    막대는 pulse로 깜빡이고, prefers-reduced-motion이면 멈춘다. */
 .skeletonCard {
   display: flex;
   flex-direction: column;
-  min-height: 220px;
-  padding: var(--space5);
+  min-height: 360px;
+  padding: var(--space6);
   background: var(--colorSurface);
   border: 1px solid var(--colorBorder);
   border-radius: var(--radiusLg);
