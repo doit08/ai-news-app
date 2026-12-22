@@ -1,6 +1,7 @@
 /* 카테고리 관리 화면은 폭을 768px로 좁힌다 (ui.md 6장) */
 .container {
   max-width: 768px;
+  width: 100%;
   margin: 0 auto;
   padding: var(--space8) var(--space4);
   display: flex;

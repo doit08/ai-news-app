@@ -1,0 +1,32 @@
+/* 내용이 짧아도 화면 맨 아래에 붙도록 남은 공간을 위쪽 여백으로 채운다 */
+.footer {
+  margin-top: auto;
+  background: var(--colorSurface);
+  border-top: 1px solid var(--colorBorder);
+}
+
+/* 두 문장을 화면 가운데에 나란히 놓는다 */
+.inner {
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: var(--space5) var(--space4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space1) var(--space2);
+  text-align: center;
+  font-size: 13px;
+  color: var(--colorTextFaint);
+}
+
+.powered {
+  font-weight: 500;
+}
+
+/* 좁은 화면에서는 두 줄로 쌓는다 */
+@media (max-width: 639px) {
+  .inner {
+    flex-direction: column;
+  }
+}

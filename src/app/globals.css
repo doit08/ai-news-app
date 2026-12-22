@@ -53,8 +53,11 @@
   padding: 0;
 }
 
+/* 푸터를 화면 맨 아래에 두기 위해 세로 flex로 쌓는다 */
 body {
   min-height: 100vh;
+  display: flex;
+  flex-direction: column;
   background: var(--colorBg);
   color: var(--colorText);
   font-family: var(--fontSans);
