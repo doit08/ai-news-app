@@ -4,6 +4,7 @@ import { asc, count, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import FetchButton from "@/components/FetchButton";
 import CategoryFilter from "@/components/CategoryFilter";
 import styles from "./page.module.css";
@@ -155,6 +156,7 @@ export default function DashboardPage() {
           <NewsBoard />
         </Suspense>
       </main>
+      <Footer />
     </>
   );
 }

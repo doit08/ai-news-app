@@ -666,6 +666,15 @@ textarea:focus-visible {
 
 ---
 
+### 4.7 푸터 (`Footer.module.css`)
+
+대시보드와 카테고리 관리 화면 맨 아래에 둔다. 'Copyright 2027 AI 뉴스 수집기.'와 'Powered by Claude.'를 화면 가운데에 나란히 보여 준다.
+
+- 흰 배경(`--colorSurface`) + 위쪽 테두리 1px(`--colorBorder`), 글자 13px `--colorTextFaint`
+- 안쪽 최대 너비와 좌우 여백은 헤더와 같다(1152px, `--space4`)
+- 내용이 짧아도 화면 맨 아래에 붙도록 `body`를 세로 flex로 쌓고 푸터에 `margin-top: auto`를 준다. 이 때문에 페이지 `.container`에는 `width: 100%`가 필요하다.
+- 640px 미만에서는 두 문장을 세로로 쌓는다(가운데 정렬 유지).
+
 ## 5. 상태 화면
 
 | 상태 | 표시 방법 |

@@ -1,5 +1,6 @@
 .container {
   max-width: 1152px;
+  width: 100%;
   margin: 0 auto;
   padding: var(--space8) var(--space4);
   display: flex;

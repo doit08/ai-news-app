@@ -4,6 +4,7 @@ import { and, asc, count, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { articles, categories } from "@/db/schema";
 import Header from "@/components/Header";
+import Footer from "@/components/Footer";
 import CategoryManager from "@/components/CategoryManager";
 import styles from "./page.module.css";
 
@@ -69,6 +70,7 @@ export default function CategoriesPage() {
           <CategoryBoard />
         </Suspense>
       </main>
+      <Footer />
     </>
   );
 }
