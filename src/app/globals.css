@@ -45,6 +45,45 @@
 
   /* 글꼴 */
   --fontSans: var(--font-geist-sans), "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+
+  /* 헤더 배경(반투명)과 흰색 글자 */
+  --colorHeaderBg: rgba(255, 255, 255, 0.9);
+  --colorOnPrimary: #ffffff;
+  --colorLoginSub: #666666;
+
+  color-scheme: light;
+}
+
+/* 다크 모드: <html data-theme="dark">일 때 색상 토큰만 바꾼다 */
+:root[data-theme="dark"] {
+  --colorBg: #0b1120;
+  --colorSurface: #111827;
+  --colorBorder: #1f2937;
+  --colorBorderStrong: #374151;
+  --colorMuted: #1e293b;
+
+  --colorText: #f1f5f9;
+  --colorTextSub: #cbd5e1;
+  --colorTextFaint: #94a3b8;
+
+  --colorPrimary: #6366f1;
+  --colorPrimaryHover: #818cf8;
+  --colorPrimarySoft: #1e1b4b;
+  --colorPrimaryText: #a5b4fc;
+
+  --colorDanger: #f87171;
+  --colorDangerSoft: #450a0a;
+  --colorDangerBorder: #7f1d1d;
+  --colorSuccess: #34d399;
+  --colorSuccessSoft: #022c22;
+
+  --shadowSm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadowMd: 0 4px 12px rgba(0, 0, 0, 0.5);
+
+  --colorHeaderBg: rgba(17, 24, 39, 0.9);
+  --colorLoginSub: #94a3b8;
+
+  color-scheme: dark;
 }
 
 * {

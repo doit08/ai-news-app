@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { UserButton } from "@clerk/nextjs";
 import NavLinks from "./NavLinks";
+import ThemeToggle from "./ThemeToggle";
 import styles from "./Header.module.css";
 
-// 모든 화면 위에 고정되는 헤더: 앱 이름, 메뉴(뉴스 목록·카테고리 관리), 프로필 버튼
+// 모든 화면 위에 고정되는 헤더: 앱 이름, 메뉴(뉴스 목록·카테고리 관리), 다크 모드 버튼, 프로필 버튼
 export default function Header() {
   return (
     <header className={styles.header}>
@@ -14,6 +15,7 @@ export default function Header() {
         </Link>
         <nav className={styles.nav}>
           <NavLinks />
+          <ThemeToggle />
           <UserButton />
         </nav>
       </div>

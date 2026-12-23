@@ -1,0 +1,30 @@
+.toggle {
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  line-height: 1;
+  color: var(--colorText);
+  background: var(--colorSurface);
+  border: 1px solid var(--colorBorder);
+  border-radius: var(--radiusFull);
+}
+
+.toggle:hover {
+  background: var(--colorMuted);
+}
+
+/* 라이트일 때는 달, 다크일 때는 해를 보여 준다 */
+.iconSun {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .iconMoon {
+  display: none;
+}
+
+:global(:root[data-theme="dark"]) .iconSun {
+  display: inline;
+}

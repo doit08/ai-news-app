@@ -27,7 +27,7 @@ AI 뉴스 수집기의 화면을 만들 때 따르는 UI 기준이다. 메인 �
 - CSS Modules의 클래스 이름은 카멜 케이스로 짓는다(`styles.cardTitle`처럼 점 표기로 쓰기 위해).
 - 상태(선택됨, 저장됨 등)는 별도 클래스로 만들어 붙인다. 예: `` className={`${styles.tab} ${isActive ? styles.tabActive : ""}`} ``
 - `globals.css`에 남아 있는 create-next-app 기본 스타일(다크 모드 변수, `body`의 flex 등)은 이 가이드의 내용으로 바꾼다.
-- 다크 모드는 지원하지 않는다(밝은 테마만).
+- 다크 모드는 `<html data-theme="dark">`일 때 `globals.css`의 색상 토큰만 바꾸는 방식이다. 컴포넌트에서 색을 직접 쓰지 말고 토큰을 쓴다.
 
 ---
 
