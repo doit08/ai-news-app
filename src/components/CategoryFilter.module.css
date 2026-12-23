@@ -40,7 +40,7 @@
 .tabActive:hover {
   background: var(--colorPrimary);
   border-color: var(--colorPrimary);
-  color: #ffffff;
+  color: var(--colorOnPrimary);
 }
 
 /* 탭 이름 옆 뉴스 개수 */

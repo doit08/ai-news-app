@@ -14,7 +14,7 @@
 }
 
 .description {
-  color: #666;
+  color: var(--colorLoginSub);
   line-height: 1.6;
 }
 
