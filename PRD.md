@@ -163,6 +163,8 @@ drizzle.config.js
 ```
 NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=
 CLERK_SECRET_KEY=
+# 관리자 Clerk 사용자 ID (쉼표로 구분). 뉴스 가져오기·삭제·노션 저장·카테고리 수정은 이 사용자만 가능
+ADMIN_USER_IDS=
 DATABASE_URL=
 ANTHROPIC_API_KEY=
 NOTION_TOKEN=

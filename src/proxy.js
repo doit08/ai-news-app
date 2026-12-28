@@ -1,5 +1,6 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 import { NextResponse } from "next/server";
+import { isAdmin } from "@/lib/admin";
 
 // 로그인 없이 열 수 있는 경로 (첫 화면에서 로그인 모달을 띄운다)
 const isPublicRoute = createRouteMatcher(["/"]);
@@ -14,7 +15,14 @@ export default clerkMiddleware(async (auth, request) => {
     return;
   }
 
-  if (userId) return;
+  if (userId) {
+    // 조회(GET)를 제외한 API 요청(뉴스 가져오기, 삭제, 노션 저장 등)은 관리자만 허용한다
+    const isReadMethod = ["GET", "HEAD", "OPTIONS"].includes(request.method);
+    if (isApiRoute(request) && !isReadMethod && !isAdmin(userId)) {
+      return NextResponse.json({ error: "관리자만 사용할 수 있습니다." }, { status: 403 });
+    }
+    return;
+  }
 
   // 로그인하지 않은 API 요청은 401로 막는다
   if (isApiRoute(request)) {
