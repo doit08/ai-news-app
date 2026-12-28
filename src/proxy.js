@@ -18,7 +18,7 @@ export default clerkMiddleware(async (auth, request) => {
   if (userId) {
     // 조회(GET)를 제외한 API 요청(뉴스 가져오기, 삭제, 노션 저장 등)은 관리자만 허용한다
     const isReadMethod = ["GET", "HEAD", "OPTIONS"].includes(request.method);
-    if (isApiRoute(request) && !isReadMethod && !isAdmin(userId)) {
+    if (isApiRoute(request) && !isReadMethod && !(await isAdmin(userId))) {
       return NextResponse.json({ error: "관리자만 사용할 수 있습니다." }, { status: 403 });
     }
     return;
