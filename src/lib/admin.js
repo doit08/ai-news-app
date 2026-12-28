@@ -1,7 +1,7 @@
 import { clerkClient } from "@clerk/nextjs/server";
 
 // 관리자 이메일 목록 (Clerk 계정의 이메일)
-const adminEmails = ["kyungee.ko@gmail.com"];
+const adminEmails = ["kyunghee.ko@gmail.com"];
 
 // 관리자 Clerk 사용자 ID 목록 (환경 변수 ADMIN_USER_IDS, 쉼표로 구분, 선택 사항)
 function getAdminUserIds() {
